@@ -60,44 +60,6 @@ sample_prediction <- function(
   ref_time_aggregator = identity,
   delay_aggregator = function(x) rowSums(x, na.rm = TRUE)
 ) {
-  prep <- .prepare_sampling(
-    point_nowcast_matrix,
-    reporting_triangle,
-    uncertainty_params,
-    ref_time_aggregator,
-    delay_aggregator,
-    combine_obs = FALSE
-  )
-  # `.draw_prediction()` returns a one-column matrix with one row per
-  # (aggregated) reference time: 0 for the fully observed reference times and
-  # a sampled predicted count for each partially observed reference time.
-  draw_pred_agg <- .draw_prediction(prep, uncertainty_sampler)
-  return(draw_pred_agg)
-}
-
-#' Prepare the deterministic components needed to sample predictions
-#'
-#' Computes everything that does not change between draws (aggregation,
-#'   extraction of the predicted elements, validation, and optionally the
-#'   aggregated observed counts) so that it can be reused across draws.
-#'
-#' @inheritParams sample_prediction
-#' @param combine_obs Logical; if `TRUE` also compute the aggregated observed
-#'   counts needed to combine observations with predicted draws.
-#' @returns A list with elements `max_t`, `n_horizons`, `n_cols`, `mean_pred`,
-#'   `uncertainty_params_use`, and `obs_counts_agg` (`NULL` unless
-#'   `combine_obs = TRUE`). `obs_counts_agg` is a vector of the observed
-#'   counts at each (aggregated) reference time, which `sample_nowcast()` and
-#'   `sample_nowcasts()` add to each predicted draw.
-#' @keywords internal
-.prepare_sampling <- function(point_nowcast_matrix,
-                              reporting_triangle,
-                              uncertainty_params,
-                              ref_time_aggregator = identity,
-                              delay_aggregator = function(x) {
-                                return(rowSums(x, na.rm = TRUE))
-                              },
-                              combine_obs = FALSE) {
   if (length(uncertainty_params) > nrow(point_nowcast_matrix)) {
     cli_abort(
       message = c(
@@ -107,6 +69,7 @@ sample_prediction <- function(
       )
     )
   }
+
 
   aggr_nowcast <- ref_time_aggregator(point_nowcast_matrix)
   aggr_rt <- ref_time_aggregator(reporting_triangle)
@@ -134,56 +97,31 @@ sample_prediction <- function(
     ))
   }
 
-  mean_pred <- NULL
-  uncertainty_params_use <- NULL
-  if (n_horizons > 0) {
-    # Get only the predictions for the partial reference times; ordered by
-    # reference time with horizon = 1 being the last entry.
-    mean_pred <- mean_pred_agg[(max_t - n_horizons + 1):max_t, , drop = FALSE]
-    uncertainty_params_use <- rev(tail(uncertainty_params, n = n_horizons))
-  }
 
-  obs_counts_agg <- NULL
-  if (isTRUE(combine_obs)) {
-    obs_counts_agg <- delay_aggregator(aggr_rt)
-  }
-
-  return(list(
-    max_t = max_t,
-    n_horizons = n_horizons,
-    n_cols = ncol(mean_pred_agg),
-    mean_pred = mean_pred,
-    uncertainty_params_use = uncertainty_params_use,
-    obs_counts_agg = obs_counts_agg
-  ))
-}
-
-#' Generate a single draw of the predictions from prepared components
-#'
-#' @param prep List returned by `.prepare_sampling()`.
-#' @inheritParams sample_prediction
-#' @returns A one-column matrix with one row per (aggregated) reference time
-#'   (`prep$max_t` rows). Rows for fully observed reference times are 0 and
-#'   the final `prep$n_horizons` rows contain the sampled predicted counts.
-#'   It has a single column because `.prepare_sampling()` errors if
-#'   `delay_aggregator` returns more than one column.
-#' @keywords internal
-.draw_prediction <- function(prep, uncertainty_sampler = sample_nb) {
   # If there are no partial reference times, return a zero matrix of the
   # appropriate size (nothing to predict).
-  if (prep$n_horizons == 0) {
-    return(matrix(0, nrow = prep$max_t, ncol = prep$n_cols))
+  if (n_horizons == 0) {
+    return(matrix(0, nrow = max_t, ncol = ncol(mean_pred_agg)))
   }
+  # Get only the predictions for the partial reference times; ordered by
+  # reference time with horizon = 1 being the last entry.
+
+  # Get only the predictions, these are ordered by reference time,
+  # so horizon = 0 is last.
+  mean_pred <- mean_pred_agg[(max_t - n_horizons + 1):max_t, , drop = FALSE]
+  uncertainty_params_use <- tail(uncertainty_params, n = n_horizons)
   draw_pred <- as.matrix(uncertainty_sampler(
-    pred = prep$mean_pred,
-    uncertainty_params = prep$uncertainty_params_use
+    pred = mean_pred,
+    uncertainty_params = rev(uncertainty_params_use)
   ))
 
   # Pad with 0s for the fully observed rows, which are before
-  # the max_t - n_horizons
+  # the max_t - n_horizons. Use the number of columns of the draws, which is
+  # one for a single draw but `draws` when called from `sample_predictions()`
+  # or `sample_nowcasts()`.
   top_matrix <- matrix(0,
-    nrow = prep$max_t - prep$n_horizons,
-    ncol = prep$n_cols
+    nrow = max_t - n_horizons,
+    ncol = ncol(draw_pred)
   )
   draw_pred_agg <- rbind(
     top_matrix,
@@ -191,50 +129,6 @@ sample_prediction <- function(
   )
 
   return(draw_pred_agg)
-}
-
-#' Resolve the sampling arguments passed via `...` with their defaults
-#'
-#' Mirrors the arguments of [sample_prediction()] and [sample_nowcast()] so
-#'   that unknown arguments still error as they did when `...` was forwarded
-#'   to those functions.
-#'
-#' @inheritParams sample_prediction
-#' @returns A list with `uncertainty_sampler`, `ref_time_aggregator` and
-#'   `delay_aggregator`.
-#' @keywords internal
-.sampling_args <- function(uncertainty_sampler = sample_nb,
-                           ref_time_aggregator = identity,
-                           delay_aggregator = function(x) {
-                             return(rowSums(x, na.rm = TRUE))
-                           }) {
-  return(list(
-    uncertainty_sampler = uncertainty_sampler,
-    ref_time_aggregator = ref_time_aggregator,
-    delay_aggregator = delay_aggregator
-  ))
-}
-
-#' Generate many draws and bind them into a long data.frame
-#'
-#' @param draw_fn Function with no arguments returning a single draw.
-#' @inheritParams sample_predictions
-#' @param reference_dates Vector of reference dates of the reporting triangle.
-#' @returns Data.frame with columns `pred_count`, `reference_date` and `draw`.
-#' @keywords internal
-.draws_to_df <- function(draw_fn, draws, reference_dates) {
-  n_dates <- length(reference_dates)
-  pred_count_list <- lapply(seq_len(draws), function(i) {
-    pred_counts <- draw_fn()
-    # If aggregating, we need to pad with NAs
-    return(c(rep(NA, n_dates - length(pred_counts)), pred_counts))
-  })
-  draws_df <- data.frame(
-    pred_count = unlist(pred_count_list, use.names = FALSE),
-    reference_date = rep(reference_dates, times = draws),
-    draw = rep(seq_len(draws), each = n_dates)
-  )
-  return(draws_df)
 }
 
 #' Extract from one matrix only elements that are missing in another
@@ -311,7 +205,8 @@ combine_obs_with_pred <- function(
 #'
 #' @param draws Integer indicating the number of draws of the predicted
 #'    nowcast vector to generate. Default is `1000`.
-#' @param ... Additional arguments passed to `sample_prediction`.
+#' @param ... Additional arguments passed to [sample_prediction()]: the
+#'    `ref_time_aggregator` and `delay_aggregator`.
 #' @inheritParams sample_prediction
 #' @returns Dataframe containing the predicted point nowcast vectors indexed by
 #'    predicted count (`pred_count`), reference date (`reference_date`), and
@@ -357,25 +252,22 @@ sample_predictions <- function(
   reporting_triangle,
   uncertainty_params,
   draws = 1000,
+  uncertainty_sampler = sample_nb,
   ...
 ) {
   assert_integerish(draws, lower = 1)
   reference_dates <- get_reference_dates(reporting_triangle)
 
-  sampling_args <- .sampling_args(...)
-  prep <- .prepare_sampling(
+  # The deterministic steps in `sample_prediction()` run once; only the
+  # sampler is called `draws` times. Returns a matrix with one column per draw.
+  pred_draws <- sample_prediction(
     point_nowcast_matrix,
     reporting_triangle,
     uncertainty_params,
-    sampling_args$ref_time_aggregator,
-    sampling_args$delay_aggregator,
-    combine_obs = FALSE
+    uncertainty_sampler = .repeat_sampler(uncertainty_sampler, draws),
+    ...
   )
-  draws_df <- .draws_to_df(
-    function() .draw_prediction(prep, sampling_args$uncertainty_sampler),
-    draws = draws,
-    reference_dates = reference_dates
-  )
+  draws_df <- .draws_matrix_to_df(pred_draws, reference_dates, draws)
 
   return(draws_df)
 }
@@ -416,30 +308,33 @@ sample_nowcast <- function(
   ref_time_aggregator = identity,
   delay_aggregator = function(x) rowSums(x, na.rm = TRUE)
 ) {
-  prep <- .prepare_sampling(
+  # Generate a single draw of the predictions
+  pred_counts <- sample_prediction(
     point_nowcast_matrix,
     reporting_triangle,
     uncertainty_params,
+    uncertainty_sampler,
     ref_time_aggregator,
-    delay_aggregator,
-    combine_obs = TRUE
+    delay_aggregator
   )
-  # `.draw_prediction()` returns a one-column matrix with one row per
-  # (aggregated) reference time: 0 for the fully observed reference times and
-  # a sampled predicted count for each partially observed reference time.
-  draw_pred_agg <- .draw_prediction(prep, uncertainty_sampler)
-  # Add the observed counts (`prep$obs_counts_agg`, a vector with one entry
-  # per (aggregated) reference time) to get the nowcast: observed plus
-  # predicted. Adding a vector to a one-column matrix returns a one-column
-  # matrix.
-  draw <- prep$obs_counts_agg + draw_pred_agg
+
+  # Combine with observations
+  draw <- combine_obs_with_pred(
+    pred_counts,
+    reporting_triangle,
+    ref_time_aggregator,
+    delay_aggregator
+  )
+
   return(draw)
 }
 
 #' Generate multiple draws of a nowcast combining observed and predicted values
 #'
 #' @inheritParams sample_predictions
-#' @param ... Additional arguments passed to `sample_nowcast`.
+#' @param ... Additional arguments passed to [sample_prediction()] and
+#'    [combine_obs_with_pred()]: the `ref_time_aggregator` and
+#'    `delay_aggregator`.
 #' @returns Dataframe containing information for multiple draws with columns
 #'  for the reference date (`reference_date`), the predicted counts
 #'  (`pred_count`), and the draw number (`draw`). Returns predictions for all
@@ -472,29 +367,77 @@ sample_nowcasts <- function(
   reporting_triangle,
   uncertainty_params,
   draws = 1000,
+  uncertainty_sampler = sample_nb,
   ...
 ) {
   reference_dates <- get_reference_dates(reporting_triangle)
 
-  sampling_args <- .sampling_args(...)
-  prep <- .prepare_sampling(
+  # The deterministic steps in `sample_prediction()` run once; only the
+  # sampler is called `draws` times. Returns a matrix with one column per draw.
+  pred_draws <- sample_prediction(
     point_nowcast_matrix,
     reporting_triangle,
     uncertainty_params,
-    sampling_args$ref_time_aggregator,
-    sampling_args$delay_aggregator,
-    combine_obs = TRUE
+    uncertainty_sampler = .repeat_sampler(uncertainty_sampler, draws),
+    ...
   )
-  draws_df <- .draws_to_df(
-    # Each draw is the observed counts plus a predicted draw
-    function() {
-      return(
-        prep$obs_counts_agg +
-          .draw_prediction(prep, sampling_args$uncertainty_sampler)
-      )
-    },
-    draws = draws,
-    reference_dates = reference_dates
+  # Add the observed counts once; they are added to every draw (column)
+  nowcast_draws <- combine_obs_with_pred(pred_draws, reporting_triangle, ...)
+  draws_df <- .draws_matrix_to_df(nowcast_draws, reference_dates, draws)
+
+  return(draws_df)
+}
+
+#' Repeat an uncertainty sampler for multiple draws
+#'
+#' Wraps `uncertainty_sampler` so that a single call returns `draws`
+#'   independent draws, one per column. The sampler is called once per draw,
+#'   in order, so the draws are the same as calling it `draws` times.
+#'
+#' @inheritParams sample_predictions
+#' @returns A function with arguments `pred` and `uncertainty_params` that
+#'   returns a matrix with one row per element of `pred` and `draws` columns.
+#' @keywords internal
+.repeat_sampler <- function(uncertainty_sampler, draws) {
+  force(uncertainty_sampler)
+  force(draws)
+  return(function(pred, uncertainty_params) {
+    draw_list <- lapply(seq_len(draws), function(i) {
+      return(as.matrix(uncertainty_sampler(
+        pred = pred,
+        uncertainty_params = uncertainty_params
+      )))
+    })
+    return(do.call(cbind, draw_list))
+  })
+}
+
+#' Convert a matrix of draws into a long data.frame
+#'
+#' @param draws_matrix Matrix of draws with one row per (aggregated) reference
+#'   time and one column per draw. A one-column matrix is repeated across
+#'   `draws` (when there is nothing to predict, no draws are sampled).
+#' @param reference_dates Vector of reference dates of the reporting triangle.
+#' @inheritParams sample_predictions
+#' @returns Data.frame with columns `pred_count`, `reference_date` and `draw`,
+#'   ordered by draw and then reference date. If using a `ref_time_aggregator`
+#'   that returns fewer reference times, the earliest reference dates are `NA`.
+#' @keywords internal
+.draws_matrix_to_df <- function(draws_matrix, reference_dates, draws) {
+  draws_matrix <- as.matrix(draws_matrix)
+  if (ncol(draws_matrix) == 1 && draws > 1) {
+    draws_matrix <- draws_matrix[, rep(1, draws), drop = FALSE]
+  }
+  n_dates <- length(reference_dates)
+  # If aggregating, we need to pad with NAs
+  padded <- rbind(
+    matrix(NA, nrow = n_dates - nrow(draws_matrix), ncol = draws),
+    draws_matrix
+  )
+  draws_df <- data.frame(
+    pred_count = as.vector(padded),
+    reference_date = rep(reference_dates, times = draws),
+    draw = rep(seq_len(draws), each = n_dates)
   )
   return(draws_df)
 }

@@ -2,7 +2,7 @@
 
 ## Package
 
-- Sped up `sample_nowcasts()` and `sample_predictions()` (and so `baselinenowcast()`), especially when using a `ref_time_aggregator`. The deterministic work (aggregation, extraction of predictions, validation and observed counts) is now done once instead of once per draw, and the draws are bound into a data.frame without the quadratic `Reduce(rbind, ...)`. Draws are unchanged for a fixed seed. Removed the `skip_on_cran()` calls from the two `ref_time_aggregator` tests added in #488 (#489).
+- Sped up `sample_nowcasts()` and `sample_predictions()` (and so `baselinenowcast()`), especially when using a `ref_time_aggregator`. The deterministic work (aggregation, extraction of predictions, validation and observed counts) is now done once instead of once per draw, and the draws are bound into a data.frame without the quadratic `Reduce(rbind, ...)`. Draws are unchanged for a fixed seed. `sample_predictions()` and `sample_nowcasts()` now have an explicit `uncertainty_sampler` argument (previously passed through `...`); existing calls work unchanged. Removed the `skip_on_cran()` calls from the two `ref_time_aggregator` tests added in #488 (#489).
 
 ## Package
 

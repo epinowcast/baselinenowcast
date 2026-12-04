@@ -1,5 +1,9 @@
 # baselinenowcast (development version)
 
+## Package
+
+- Fixed `baselinenowcast.data.frame()` not passing `...` (e.g. `ref_time_aggregator`, `delay_aggregator`) to `estimate_uncertainty_retro()` when estimating shared uncertainty parameters with `strata_sharing = "uncertainty"` (#501).
+
 ## Documentation
 
 - fix typo in `estimate_delay()` documentation.

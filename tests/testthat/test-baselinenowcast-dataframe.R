@@ -874,3 +874,50 @@ test_that("baselinenowcast with ref time aggregator is same with both dataframe 
     tol = 0.01
   )
 })
+
+test_that(
+  "baselinenowcast passes ... to estimate_uncertainty_retro when sharing uncertainty across strata", # nolint
+  {
+    captured <- new.env()
+    original_fn <- estimate_uncertainty_retro
+    local_mocked_bindings(
+      estimate_uncertainty_retro = function(...) {
+        assign("args", list(...), envir = captured)
+        return(original_fn(...))
+      }
+    )
+    agg_fn <- function(x) zoo::rollsum(x, k = 2, align = "right")
+    delay_agg_fn <- function(x) rowSums(x, na.rm = TRUE)
+    set.seed(123)
+    result <- baselinenowcast_test(
+      data = covid_data_age_groups_wday,
+      strata_cols = "age_group",
+      strata_sharing = "uncertainty",
+      draws = 10,
+      ref_time_aggregator = agg_fn,
+      delay_aggregator = delay_agg_fn
+    )
+
+    expect_s3_class(result, "baselinenowcast_df")
+    expect_identical(captured$args$ref_time_aggregator, agg_fn)
+    expect_identical(captured$args$delay_aggregator, delay_agg_fn)
+  }
+)
+
+test_that(
+  "baselinenowcast errors from invalid ... when sharing uncertainty across strata", # nolint
+  {
+    # An aggregator returning the wrong length is only caught if it reaches
+    # the uncertainty estimation step on the pooled triangle.
+    expect_error(
+      baselinenowcast_test(
+        data = covid_data_age_groups_wday,
+        strata_cols = "age_group",
+        strata_sharing = "uncertainty",
+        draws = 10,
+        delay_aggregator = function(x) sum(x, na.rm = TRUE)
+      ),
+      regexp = "`delay_aggregator` must return a vector of length"
+    )
+  }
+)

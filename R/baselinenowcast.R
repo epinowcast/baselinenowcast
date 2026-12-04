@@ -291,7 +291,13 @@ baselinenowcast.reporting_triangle <- function(
 #' @family baselinenowcast_df
 #' @export
 #' @method baselinenowcast data.frame
-#' @returns Data.frame of class \code{\link{baselinenowcast_df}}
+#' @returns Data.frame of class \code{\link{baselinenowcast_df}}, with
+#'   columns `reference_date`, `pred_count`, `draw`, `output_type` and
+#'   `nowcast`, plus one column for each of `strata_cols`. These column
+#'   names are always the standard names: if `reference_date` or `count`
+#'   name different columns in `data`, the output still uses
+#'   `reference_date` for the reference dates and `pred_count` for the
+#'   nowcast values.
 #' @examples
 #' # Filter data to exclude most recent report dates and limit to 75
 #' # reference dates

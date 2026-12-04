@@ -122,7 +122,13 @@ containing the number of incident cases on each reference and report date.}
 and \code{\link[=sample_nowcast]{sample_nowcast()}}.}
 }
 \value{
-Data.frame of class \code{\link{baselinenowcast_df}}
+Data.frame of class \code{\link{baselinenowcast_df}}, with
+columns \code{reference_date}, \code{pred_count}, \code{draw}, \code{output_type} and
+\code{nowcast}, plus one column for each of \code{strata_cols}. These column
+names are always the standard names: if \code{reference_date} or \code{count}
+name different columns in \code{data}, the output still uses
+\code{reference_date} for the reference dates and \code{pred_count} for the
+nowcast values.
 }
 \description{
 This function ingests a data.frame with the number of incident

@@ -68,7 +68,11 @@ sample_prediction <- function(
     delay_aggregator,
     combine_obs = FALSE
   )
-  return(.draw_prediction(prep, uncertainty_sampler))
+  # `.draw_prediction()` returns a one-column matrix with one row per
+  # (aggregated) reference time: 0 for the fully observed reference times and
+  # a sampled predicted count for each partially observed reference time.
+  draw_pred_agg <- .draw_prediction(prep, uncertainty_sampler)
+  return(draw_pred_agg)
 }
 
 #' Prepare the deterministic components needed to sample predictions
@@ -156,7 +160,11 @@ sample_prediction <- function(
 #'
 #' @param prep List returned by `.prepare_sampling()`.
 #' @inheritParams sample_prediction
-#' @returns Matrix of predicted draws at each (aggregated) reference time.
+#' @returns A one-column matrix with one row per (aggregated) reference time
+#'   (`prep$max_t` rows). Rows for fully observed reference times are 0 and
+#'   the final `prep$n_horizons` rows contain the sampled predicted counts.
+#'   It has a single column because `.prepare_sampling()` errors if
+#'   `delay_aggregator` returns more than one column.
 #' @keywords internal
 .draw_prediction <- function(prep, uncertainty_sampler = sample_nb) {
   # If there are no partial reference times, return a zero matrix of the

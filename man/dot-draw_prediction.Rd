@@ -17,7 +17,11 @@ for the corresponding vector of uncertainty parameters, and draws from a
 negative binomial for each element of the vector.}
 }
 \value{
-Matrix of predicted draws at each (aggregated) reference time.
+A one-column matrix with one row per (aggregated) reference time
+(\code{prep$max_t} rows). Rows for fully observed reference times are 0 and
+the final \code{prep$n_horizons} rows contain the sampled predicted counts.
+It has a single column because \code{.prepare_sampling()} errors if
+\code{delay_aggregator} returns more than one column.
 }
 \description{
 Generate a single draw of the predictions from prepared components

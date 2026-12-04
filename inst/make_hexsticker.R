@@ -251,5 +251,50 @@ logo <- fill_corner(pp, 1, 2, fuzz = fuzz) |>
 
 image_write(image = logo, path = here("man", "figures", "logo.png"))
 
+# Make a dark-mode version of the logo for pages shown in dark mode.
+# Neutral pixels (the white fill, greys and black) have their lightness
+# inverted onto a near-black ground, so the fill becomes the ground and dark
+# lines and lettering become light; coloured pixels keep their hue and are
+# lightened a little to hold up against the darker ground.
+darken_logo <- function(img, ground = "#141B24", light = "#EEF1F4",
+                        lift = 0.25) {
+  bitmap <- as.integer(image_data(img, channels = "rgba"))
+  dims <- dim(bitmap)
+  rgb <- matrix(bitmap[, , 1:3], ncol = 3) / 255
+  alpha <- as.vector(bitmap[, , 4]) / 255
+
+  lab <- grDevices::convertColor(rgb, from = "sRGB", to = "Lab")
+  to_lab <- function(col) {
+    grDevices::convertColor(
+      t(grDevices::col2rgb(col)) / 255,
+      from = "sRGB", to = "Lab"
+    )[1, ]
+  }
+  ground_lab <- to_lab(ground)
+  light_lab <- to_lab(light)
+
+  chroma <- sqrt(lab[, 2]^2 + lab[, 3]^2)
+  neutral <- pmin(pmax(1 - chroma / 25, 0), 1)
+
+  # The sticker's own fill maps exactly onto the ground; the power keeps
+  # light greys (the nowcast draws) visible and pushes dark text up to the
+  # light colour.
+  fill_l <- stats::quantile(lab[alpha > 0.99 & chroma < 5, 1], 0.9)
+  weight <- pmin(pmax(lab[, 1] / fill_l, 0), 1)^2.5
+  inverted <- outer(weight, ground_lab) + outer(1 - weight, light_lab)
+  coloured <- cbind(lab[, 1] + lift * (100 - lab[, 1]), lab[, 2:3])
+
+  out <- neutral * inverted + (1 - neutral) * coloured
+  rgb_out <- grDevices::convertColor(out, from = "Lab", to = "sRGB")
+  rgb_out <- pmin(pmax(rgb_out, 0), 1)
+
+  image_read(array(c(rgb_out, alpha), dim = dims))
+}
+
+image_write(
+  image = darken_logo(logo),
+  path = here("man", "figures", "logo-dark.png")
+)
+
 usethis::use_logo(here("man", "figures", "logo.png"))
 pkgdown::build_favicons(pkg = ".", overwrite = TRUE)

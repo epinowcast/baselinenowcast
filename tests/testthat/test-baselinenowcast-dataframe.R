@@ -878,6 +878,7 @@ test_that("baselinenowcast with ref time aggregator is same with both dataframe 
 test_that(
   "baselinenowcast passes ... to estimate_uncertainty_retro when sharing uncertainty across strata", # nolint
   {
+    skip_if_not_installed("zoo")
     captured <- new.env()
     original_fn <- estimate_uncertainty_retro
     local_mocked_bindings(

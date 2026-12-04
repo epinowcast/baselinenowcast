@@ -38,3 +38,13 @@ test_that(".repeat_sampler calls the sampler once per draw with its inputs", {
   expect_identical(calls$uncertainty_params, c(9, 10))
   expect_identical(result, matrix(c(1, 2), nrow = 2, ncol = 3))
 })
+
+test_that(".repeat_sampler returns a matrix for a single horizon", {
+  # With one prediction, each draw is a single value; the result must still
+  # be a one-row matrix rather than a vector
+  sampler <- .repeat_sampler(sample_nb, draws = 3)
+  result <- sampler(pred = 10, uncertainty_params = 5)
+
+  expect_true(is.matrix(result))
+  expect_identical(dim(result), c(1L, 3L))
+})

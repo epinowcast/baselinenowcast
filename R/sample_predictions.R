@@ -390,26 +390,36 @@ sample_nowcasts <- function(
 
 #' Repeat an uncertainty sampler for multiple draws
 #'
-#' Wraps `uncertainty_sampler` so that a single call returns `draws`
-#'   independent draws, one per column. The sampler is called once per draw,
-#'   in order, so the draws are the same as calling it `draws` times.
+#' Creates a sampler that calls the single-draw `uncertainty_sampler`
+#'   `draws` times and returns the draws as the columns of a matrix. The
+#'   sampler is called once per draw, in order, so the draws are the same as
+#'   calling it `draws` times. This lets [sample_prediction()] do its
+#'   deterministic steps once while sampling all the draws.
 #'
 #' @inheritParams sample_predictions
-#' @returns A function with arguments `pred` and `uncertainty_params` that
-#'   returns a matrix with one row per element of `pred` and `draws` columns.
+#' @returns A function with arguments `pred` and `uncertainty_params` (the
+#'   same arguments as `uncertainty_sampler`) that returns a matrix with one
+#'   row per element of `pred` and one column per draw.
 #' @keywords internal
 .repeat_sampler <- function(uncertainty_sampler, draws) {
-  force(uncertainty_sampler)
-  force(draws)
-  return(function(pred, uncertainty_params) {
+  sample_all_draws <- function(pred, uncertainty_params) {
+    # A list with one element per draw, each a vector of length `pred`
     draw_list <- lapply(seq_len(draws), function(i) {
-      return(as.matrix(uncertainty_sampler(
+      single_draw <- uncertainty_sampler(
         pred = pred,
         uncertainty_params = uncertainty_params
-      )))
+      )
+      return(as.vector(single_draw))
     })
-    return(do.call(cbind, draw_list))
-  })
+    # Rows are the elements of `pred`, columns are the draws
+    draws_matrix <- matrix(
+      unlist(draw_list),
+      nrow = length(pred),
+      ncol = draws
+    )
+    return(draws_matrix)
+  }
+  return(sample_all_draws)
 }
 
 #' Convert a matrix of draws into a long data.frame

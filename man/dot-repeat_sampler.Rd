@@ -18,12 +18,15 @@ negative binomial for each element of the vector.}
 nowcast vector to generate. Default is \code{1000}.}
 }
 \value{
-A function with arguments \code{pred} and \code{uncertainty_params} that
-returns a matrix with one row per element of \code{pred} and \code{draws} columns.
+A function with arguments \code{pred} and \code{uncertainty_params} (the
+same arguments as \code{uncertainty_sampler}) that returns a matrix with one
+row per element of \code{pred} and one column per draw.
 }
 \description{
-Wraps \code{uncertainty_sampler} so that a single call returns \code{draws}
-independent draws, one per column. The sampler is called once per draw,
-in order, so the draws are the same as calling it \code{draws} times.
+Creates a sampler that calls the single-draw \code{uncertainty_sampler}
+\code{draws} times and returns the draws as the columns of a matrix. The
+sampler is called once per draw, in order, so the draws are the same as
+calling it \code{draws} times. This lets \code{\link[=sample_prediction]{sample_prediction()}} do its
+deterministic steps once while sampling all the draws.
 }
 \keyword{internal}

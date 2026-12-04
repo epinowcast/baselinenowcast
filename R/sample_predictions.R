@@ -86,7 +86,9 @@ sample_prediction <- function(
 #'   counts needed to combine observations with predicted draws.
 #' @returns A list with elements `max_t`, `n_horizons`, `n_cols`, `mean_pred`,
 #'   `uncertainty_params_use`, and `obs_counts_agg` (`NULL` unless
-#'   `combine_obs = TRUE`).
+#'   `combine_obs = TRUE`). `obs_counts_agg` is a vector of the observed
+#'   counts at each (aggregated) reference time, which `sample_nowcast()` and
+#'   `sample_nowcasts()` add to each predicted draw.
 #' @keywords internal
 .prepare_sampling <- function(point_nowcast_matrix,
                               reporting_triangle,
@@ -422,18 +424,16 @@ sample_nowcast <- function(
     delay_aggregator,
     combine_obs = TRUE
   )
-  return(.draw_nowcast(prep, uncertainty_sampler))
-}
-
-#' Generate a single nowcast draw (observed plus predicted) from prepared
-#'   components
-#'
-#' @inheritParams .draw_prediction
-#' @returns Vector of predicted counts at each (aggregated) reference time.
-#' @keywords internal
-.draw_nowcast <- function(prep, uncertainty_sampler = sample_nb) {
-  pred_counts <- .draw_prediction(prep, uncertainty_sampler)
-  return(prep$obs_counts_agg + pred_counts)
+  # `.draw_prediction()` returns a one-column matrix with one row per
+  # (aggregated) reference time: 0 for the fully observed reference times and
+  # a sampled predicted count for each partially observed reference time.
+  draw_pred_agg <- .draw_prediction(prep, uncertainty_sampler)
+  # Add the observed counts (`prep$obs_counts_agg`, a vector with one entry
+  # per (aggregated) reference time) to get the nowcast: observed plus
+  # predicted. Adding a vector to a one-column matrix returns a one-column
+  # matrix.
+  draw <- prep$obs_counts_agg + draw_pred_agg
+  return(draw)
 }
 
 #' Generate multiple draws of a nowcast combining observed and predicted values
@@ -486,7 +486,13 @@ sample_nowcasts <- function(
     combine_obs = TRUE
   )
   draws_df <- .draws_to_df(
-    function() .draw_nowcast(prep, sampling_args$uncertainty_sampler),
+    # Each draw is the observed counts plus a predicted draw
+    function() {
+      return(
+        prep$obs_counts_agg +
+          .draw_prediction(prep, sampling_args$uncertainty_sampler)
+      )
+    },
     draws = draws,
     reference_dates = reference_dates
   )

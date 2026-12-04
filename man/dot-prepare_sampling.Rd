@@ -46,7 +46,9 @@ counts needed to combine observations with predicted draws.}
 \value{
 A list with elements \code{max_t}, \code{n_horizons}, \code{n_cols}, \code{mean_pred},
 \code{uncertainty_params_use}, and \code{obs_counts_agg} (\code{NULL} unless
-\code{combine_obs = TRUE}).
+\code{combine_obs = TRUE}). \code{obs_counts_agg} is a vector of the observed
+counts at each (aggregated) reference time, which \code{sample_nowcast()} and
+\code{sample_nowcasts()} add to each predicted draw.
 }
 \description{
 Computes everything that does not change between draws (aggregation,

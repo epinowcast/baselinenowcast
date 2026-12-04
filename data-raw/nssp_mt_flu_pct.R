@@ -42,8 +42,8 @@ increments <- raw_data |>
   arrange(time_value, issue) |>
   group_by(time_value) |>
   mutate(
-    count = value - lag(value, default = 0),
-    reconstructed = cumsum(count)
+    pct = value - lag(value, default = 0),
+    reconstructed = cumsum(pct)
   ) |>
   ungroup()
 stopifnot(isTRUE(all.equal(
@@ -55,7 +55,7 @@ nssp_mt_flu_pct_df <- increments |>
     reference_date = epiweek_to_saturday(time_value),
     report_date = epiweek_to_saturday(issue)
   ) |>
-  select(reference_date, report_date, count) |>
+  select(reference_date, report_date, pct) |>
   as.data.frame()
 
 usethis::use_data(nssp_mt_flu_pct_df, overwrite = TRUE)

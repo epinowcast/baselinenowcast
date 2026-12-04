@@ -1,15 +1,15 @@
 test_that("NSSP percentage increments have the documented structure", {
   dat <- nssp_mt_flu_pct_df
-  expect_named(dat, c("reference_date", "report_date", "count"))
+  expect_named(dat, c("reference_date", "report_date", "pct"))
   expect_s3_class(dat$reference_date, "Date")
   expect_s3_class(dat$report_date, "Date")
-  expect_type(dat$count, "double")
+  expect_type(dat$pct, "double")
   expect_identical(nrow(dat), 1283L)
   expect_identical(anyDuplicated(dat[c("reference_date", "report_date")]), 0L)
-  expect_true(all(is.finite(dat$count)))
+  expect_true(all(is.finite(dat$pct)))
   expect_true(all(dat$report_date >= dat$reference_date))
-  expect_identical(sum(dat$count < 0), 20L)
-  expect_true(any(abs(dat$count - round(dat$count)) > 1e-8))
+  expect_identical(sum(dat$pct < 0), 20L)
+  expect_true(any(abs(dat$pct - round(dat$pct)) > 1e-8))
 })
 
 test_that("NSSP increments reconstruct archived published percentages", {
@@ -28,7 +28,7 @@ test_that("NSSP increments reconstruct archived published percentages", {
   )
   dat <- nssp_mt_flu_pct_df
   reconstructed <- vapply(seq_len(nrow(snapshots)), function(i) {
-    return(sum(dat$count[
+    return(sum(dat$pct[
       dat$reference_date == snapshots$reference_date[i] &
         dat$report_date <= snapshots$report_date[i]
     ]))
@@ -36,44 +36,86 @@ test_that("NSSP increments reconstruct archived published percentages", {
   expect_equal(reconstructed, snapshots$value, tolerance = 1e-12)
 })
 
-test_that("both nowcast interfaces retain fractional observations and draws", {
-  dat <- nssp_mt_flu_pct_df[
-    nssp_mt_flu_pct_df$report_date <= as.Date("2025-04-05"),
-  ]
-  triangle <- as_reporting_triangle(dat, delays_unit = "weeks") |>
+# Fit both nowcast interfaces on the percentage data with the same settings
+# and return the outputs with row names reset.
+nowcast_pct_both_interfaces <- function(dat, preprocess) {
+  triangle <- as_reporting_triangle(
+    dat,
+    delays_unit = "weeks",
+    count = "pct"
+  ) |>
     truncate_to_delay(max_delay = 8)
   set.seed(123)
   from_triangle <- baselinenowcast(
     triangle,
     scale_factor = 2.5,
     draws = 10,
-    preprocess = NULL,
+    preprocess = preprocess,
     uncertainty_model = fit_by_horizon_with(fit_normal),
     uncertainty_sampler = sample_normal
   )
+  # The data.frame method requires the observations in a `count` column
+  dat_count <- dat
+  names(dat_count)[names(dat_count) == "pct"] <- "count"
   set.seed(123)
   from_dataframe <- baselinenowcast(
-    dat,
+    dat_count,
     delays_unit = "weeks",
     max_delay = 8,
     scale_factor = 2.5,
     draws = 10,
-    preprocess = NULL,
+    preprocess = preprocess,
     uncertainty_model = fit_by_horizon_with(fit_normal),
     uncertainty_sampler = sample_normal
   )
   rownames(from_dataframe) <- NULL
   rownames(from_triangle) <- NULL
-  expect_identical(from_dataframe, from_triangle)
-  for (result in list(from_triangle, from_dataframe)) {
+  return(list(
+    triangle = triangle,
+    from_triangle = from_triangle,
+    from_dataframe = from_dataframe
+  ))
+}
+
+expect_fractional_nowcasts <- function(results, observed_triangle) {
+  expect_identical(results$from_dataframe, results$from_triangle)
+  for (result in list(results$from_triangle, results$from_dataframe)) {
     expect_true(all(is.finite(result$pred_count)))
-    expect_nowcast_draws(result, n_draws = 10, n_dates = nrow(triangle))
+    expect_nowcast_draws(
+      result,
+      n_draws = 10, n_dates = nrow(results$triangle)
+    )
     draws <- result$pred_count[result$nowcast]
     expect_true(any(abs(draws - round(draws)) > 1e-8))
     complete <- !result$nowcast
-    observed <- unname(rowSums(triangle)[!apply(is.na(triangle), 1, any)])
+    observed <- unname(
+      rowSums(observed_triangle)[!apply(is.na(observed_triangle), 1, any)]
+    )
     expect_equal(
       result$pred_count[complete], rep(observed, each = 10), tolerance = 1e-12
     )
   }
+  return(invisible(results))
+}
+
+dat_pct <- nssp_mt_flu_pct_df[
+  nssp_mt_flu_pct_df$report_date <= as.Date("2025-04-05"),
+]
+
+test_that("both nowcast interfaces retain fractional values with default preprocessing", { # nolint
+  results <- nowcast_pct_both_interfaces(
+    dat_pct,
+    preprocess = preprocess_negative_values
+  )
+  # Completed rows match the preprocessed triangle, which keeps fractional
+  # values after redistributing downward revisions
+  expect_fractional_nowcasts(
+    results,
+    observed_triangle = preprocess_negative_values(results$triangle)
+  )
+})
+
+test_that("both nowcast interfaces retain fractional values and downward revisions without preprocessing", { # nolint
+  results <- nowcast_pct_both_interfaces(dat_pct, preprocess = NULL)
+  expect_fractional_nowcasts(results, observed_triangle = results$triangle)
 })

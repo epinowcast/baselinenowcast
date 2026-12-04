@@ -26,7 +26,7 @@ Surveillance data are not only revised upwards as delayed reports arrive.
 Reports can also be revised downwards, for example when duplicate records are removed or when a facility corrects a previously submitted count.
 When the data are stored as incident counts indexed by reference and report date, a downward revision appears as a negative count in the reporting triangle.
 
-By default, `baselinenowcast()` first applies `preprocess_negative_values()`, which redistributes negative increments to earlier delays to obtain non-negative integer counts.
+By default, `baselinenowcast()` first applies `preprocess_negative_values()`, which redistributes negative increments to earlier delays to obtain non-negative values.
 It then quantifies uncertainty using retrospective nowcast errors and a negative binomial observation model (`fit_nb()` and `sample_nb()`).
 The default model supports non-negative integer additions, so the sampled final count cannot fall below the count already observed after preprocessing.
 
@@ -106,7 +106,7 @@ nhsn_mt_flu_df |>
 
 The `nssp_mt_flu_pct_df` dataset contains changes to the percentage of Montana ED visits with an influenza diagnosis during the same season, using the unsmoothed NSSP signal archived by [Delphi](https://cmu-delphi.github.io/delphi-epidata/api/covidcast-signals/nssp.html).
 For each reference week, the first increment is the initially published percentage and subsequent increments are differences between successive releases, measured in **percentage points**.
-Their sum reconstructs the published percentage; the `count` column is a numeric input field here, not an integer case count.
+Their sum reconstructs the published percentage. These increments are stored in the `pct` column, so we pass `count = "pct"` when creating a reporting triangle.
 Both dates are Saturdays ending their respective reference and publication weeks, rather than exact publication dates.
 
 ```{r}
@@ -114,7 +114,7 @@ head(nssp_mt_flu_pct_df)
 
 nssp_mt_flu_pct_df |>
   mutate(delay = as.integer(report_date - reference_date) / 7) |>
-  filter(count < 0) |>
+  filter(pct < 0) |>
   head()
 ```
 
@@ -144,15 +144,23 @@ summary(rep_tri)
 
 pct_rep_tri <- nssp_mt_flu_pct_df |>
   filter(report_date <= pct_nowcast_date) |>
-  as_reporting_triangle(delays_unit = "weeks") |>
+  as_reporting_triangle(delays_unit = "weeks", count = "pct") |>
   truncate_to_delay(max_delay = max_delay)
 summary(pct_rep_tri)
+```
+
+We can print the most recent rows of each reporting triangle.
+The missing values in the bottom right are the yet-to-be-reported increments that we nowcast, and the negative values are downward revisions.
+
+```{r}
+tail(rep_tri)
+tail(pct_rep_tri)
 ```
 
 ### Default settings for admission counts
 
 First we generate an admissions nowcast with the default settings, which redistribute the negative values to earlier delays before estimating the delay and uncertainty.
-We do not use this workflow for the ED-visit percentages: the default preprocessing produces integer counts, and the negative binomial model requires integer observations.
+We do not use this workflow for the ED-visit percentages, because the negative binomial model requires integer observations.
 
 ```{r}
 nowcast_nb <- baselinenowcast(
@@ -224,7 +232,7 @@ nowcast_skellam <- baselinenowcast(
 
 ### Retaining fractional changes in ED-visit percentages
 
-We also set `preprocess = NULL` for the percentage reporting triangle, preserving both fractional increments and downward revisions.
+We also set `preprocess = NULL` for the percentage reporting triangle to retain downward revisions. The default preprocessing would also keep the fractional increments, but would redistribute the downward revisions to earlier delays.
 We use the same `fit_normal()` variance estimator as for admission counts, but pass `sample_normal` directly to retain its default `rounded = FALSE`.
 This changes the sampling step, while keeping the same horizon-specific fitting interface.
 
@@ -247,8 +255,8 @@ nowcast_pct <- baselinenowcast(
 
 The normal and Skellam models can generate negative yet-to-be-reported increments, so a draw can result in a final total outside the target's plausible range.
 For admissions we impose a lower bound of zero; for ED-visit percentages we impose bounds of $[0, 100]$.
-We apply these bounds explicitly after combining sampled increments with observations, so downward revisions are retained.
-These are application-specific choices; `baselinenowcast()` does not impose these bounds.
+We apply these bounds as a post-processing step on the draws returned by `baselinenowcast()`, after the sampled increments have been combined with the observations, so downward revisions are retained.
+They are not arguments to `baselinenowcast()`, which does not impose any bounds; they are application-specific choices.
 
 ```{r}
 summary(nowcast_skellam$pred_count)
@@ -262,8 +270,8 @@ summary(nowcast_skellam$pred_count)
 summary(nowcast_pct$pred_count)
 ```
 
-Clamping introduces probability mass at a boundary and can change the mean and interval endpoints of the predictive distribution.
-Clamping negative admission totals to zero generally increases the mean relative to the unbounded draws; for percentages the effect also depends on the upper bound.
+Bounding the draws introduces probability mass at a boundary and can change the mean and interval endpoints of the predictive distribution.
+Setting negative admission totals to zero generally increases the mean relative to the unbounded draws; for percentages the effect also depends on the upper bound.
 It does not make the fitted observation model a bounded distribution, so we recommend evaluating its effect for each surveillance target.
 
 ### Comparing with available and eventual reports
@@ -273,8 +281,8 @@ Black points show the eventual values and dark-red crosses show the values avail
 
 #### Hospital admission counts
 
-As the central estimate, we show the point nowcast before rounding or clamping.
-It supplies the mean parameter of the underlying observation model and can differ from the mean of the transformed draws.
+As the central estimate, we show the point nowcast.
+It supplies the mean parameter of the underlying observation model and is not affected by rounding or bounding the draws, so it can differ from the mean of the rounded or bounded draws.
 The normal and Skellam nowcasts share the same point nowcast, because both use the reporting triangle without preprocessing.
 The point nowcast for the negative binomial model differs slightly, because preprocessing changes the estimated delay distribution.
 
@@ -319,6 +327,8 @@ nowcast_summary <- nowcasts |>
   group_by(model, reference_date) |>
   summarise(
     q5 = quantile(pred_count, 0.05),
+    q25 = quantile(pred_count, 0.25),
+    q75 = quantile(pred_count, 0.75),
     q95 = quantile(pred_count, 0.95),
     .groups = "drop"
   ) |>
@@ -327,12 +337,34 @@ nowcast_summary <- nowcasts |>
   left_join(initial_data, by = "reference_date")
 ```
 
-```{r single-nowcast, fig.height = 8, fig.cap = "Nowcasts of weekly influenza admissions in Montana as of April 5th, 2025, for the reference weeks that were still being reported. Lines show the point nowcast before rounding or clamping, and ribbons show the 5th to 95th percentiles of the bounded draws. Points show counts eventually reported within 8 weeks and crosses show counts available as of the nowcast date. All panels share the same log(y + 1) axis."}
+```{r single-nowcast, fig.height = 8, fig.cap = "Nowcasts of weekly influenza admissions in Montana as of April 5th, 2025, for the reference weeks that were still being reported. Lines show the point nowcast, and ribbons show the 50% and 90% prediction intervals of the bounded draws. Points show counts eventually reported within 8 weeks and crosses show counts available as of the nowcast date. All panels share the same log(y + 1) axis."}
 ggplot(nowcast_summary, aes(x = reference_date)) +
-  geom_ribbon(aes(ymin = q5, ymax = q95), fill = "steelblue", alpha = 0.3) +
-  geom_line(aes(y = point_nowcast), colour = "steelblue") +
-  geom_point(aes(y = final_count), colour = "black") +
-  geom_point(aes(y = initial_count), colour = "darkred", shape = 4, size = 3) +
+  geom_ribbon(aes(ymin = q5, ymax = q95, fill = "90% PI"), alpha = 0.3) +
+  geom_ribbon(aes(ymin = q25, ymax = q75, fill = "50% PI"), alpha = 0.3) +
+  geom_line(aes(y = point_nowcast, colour = "Point nowcast")) +
+  geom_point(aes(y = final_count, colour = "Eventually reported")) +
+  geom_point(
+    aes(y = initial_count, colour = "Available at nowcast date"),
+    shape = 4, size = 3
+  ) +
+  scale_fill_manual(
+    name = "Prediction intervals",
+    values = c("90% PI" = "steelblue", "50% PI" = "steelblue4")
+  ) +
+  scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Point nowcast" = "steelblue",
+      "Eventually reported" = "black",
+      "Available at nowcast date" = "darkred"
+    ),
+    breaks = c("Point nowcast", "Eventually reported", "Available at nowcast date")
+  ) +
+  guides(colour = guide_legend(override.aes = list(
+    linetype = c("solid", "blank", "blank"),
+    shape = c(NA, 16, 4),
+    size = c(0.5, 1.5, 3)
+  ))) +
   scale_y_continuous(
     transform = "log1p",
     breaks = c(0, 5, 25, 50, 100, 200)
@@ -346,24 +378,24 @@ ggplot(nowcast_summary, aes(x = reference_date)) +
 The prediction intervals from the normal and Skellam models are wider than those from the negative binomial model, and extend below the counts already reported, reflecting the possibility of downward revisions.
 For the most recent week, the intervals reach zero.
 This reflects large retrospective errors at a horizon of one week, including upward and downward revisions.
-The normal distribution is symmetric before clamping, whereas the Skellam need not be: its skewness depends on the two Poisson rates.
+The normal distribution is symmetric before bounding, whereas the Skellam need not be: its skewness depends on the two Poisson rates.
 In contrast, the negative binomial model cannot produce final counts below those already observed after preprocessing; its right skew can also place much of its probability below its mean.
 
 #### ED-visit percentages
 
-For the percentage nowcast, we show the median and 90% prediction interval of the bounded continuous draws alongside the available and eventual percentages.
+For the percentage nowcast, we show the median and the 50% and 90% prediction intervals of the bounded continuous draws alongside the available and eventual percentages.
 As with admission counts, the observed values are obtained by summing increments across report dates for each reference week.
 
 ```{r}
 pct_final <- nssp_mt_flu_pct_df |>
   filter(report_date - reference_date <= 7 * max_delay) |>
   group_by(reference_date) |>
-  summarise(final_pct = sum(count))
+  summarise(final_pct = sum(pct))
 
 pct_initial <- nssp_mt_flu_pct_df |>
   filter(report_date <= pct_nowcast_date) |>
   group_by(reference_date) |>
-  summarise(initial_pct = sum(count))
+  summarise(initial_pct = sum(pct))
 
 pct_summary <- nowcast_pct |>
   filter(nowcast) |>
@@ -371,6 +403,8 @@ pct_summary <- nowcast_pct |>
   summarise(
     median = median(pred_count),
     q5 = quantile(pred_count, 0.05),
+    q25 = quantile(pred_count, 0.25),
+    q75 = quantile(pred_count, 0.75),
     q95 = quantile(pred_count, 0.95),
     .groups = "drop"
   ) |>
@@ -378,12 +412,34 @@ pct_summary <- nowcast_pct |>
   left_join(pct_initial, by = "reference_date")
 ```
 
-```{r percentage-nowcast, fig.cap = "Nowcast of Montana influenza ED-visit percentages as of April 12th, 2025. The line is the median and the ribbon spans the 5th to 95th percentiles after bounding final percentages to [0, 100]. Black points show the percentages eventually reported within 8 weeks; dark-red crosses show the percentages available as of the nowcast date."}
+```{r percentage-nowcast, fig.cap = "Nowcast of Montana influenza ED-visit percentages as of April 12th, 2025. The line is the median and the ribbons show the 50% and 90% prediction intervals after bounding final percentages to [0, 100]. Black points show the percentages eventually reported within 8 weeks; dark-red crosses show the percentages available as of the nowcast date."}
 ggplot(pct_summary, aes(x = reference_date)) +
-  geom_ribbon(aes(ymin = q5, ymax = q95), fill = "steelblue", alpha = 0.3) +
-  geom_line(aes(y = median), colour = "steelblue") +
-  geom_point(aes(y = final_pct), colour = "black") +
-  geom_point(aes(y = initial_pct), colour = "darkred", shape = 4, size = 3) +
+  geom_ribbon(aes(ymin = q5, ymax = q95, fill = "90% PI"), alpha = 0.3) +
+  geom_ribbon(aes(ymin = q25, ymax = q75, fill = "50% PI"), alpha = 0.3) +
+  geom_line(aes(y = median, colour = "Median")) +
+  geom_point(aes(y = final_pct, colour = "Eventually reported")) +
+  geom_point(
+    aes(y = initial_pct, colour = "Available at nowcast date"),
+    shape = 4, size = 3
+  ) +
+  scale_fill_manual(
+    name = "Prediction intervals",
+    values = c("90% PI" = "steelblue", "50% PI" = "steelblue4")
+  ) +
+  scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Median" = "steelblue",
+      "Eventually reported" = "black",
+      "Available at nowcast date" = "darkred"
+    ),
+    breaks = c("Median", "Eventually reported", "Available at nowcast date")
+  ) +
+  guides(colour = guide_legend(override.aes = list(
+    linetype = c("solid", "blank", "blank"),
+    shape = c(NA, 16, 4),
+    size = c(0.5, 1.5, 3)
+  ))) +
   xlab("Reference week") +
   ylab("ED visits with influenza (%)") +
   theme_bw()
@@ -540,7 +596,7 @@ pct_forecasts <- suppressMessages(
     evaluation_date <- nowcast_dates[i]
     triangle <- nssp_mt_flu_pct_df |>
       filter(report_date <= evaluation_date) |>
-      as_reporting_triangle(delays_unit = "weeks") |>
+      as_reporting_triangle(delays_unit = "weeks", count = "pct") |>
       truncate_to_delay(max_delay = max_delay)
     nowcast <- baselinenowcast(
       triangle,

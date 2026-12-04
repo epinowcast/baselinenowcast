@@ -6,7 +6,7 @@
 - `sample_normal()` returns continuous draws by default (`rounded = FALSE`) for non-integer surveillance data. For counts, use a sampler wrapper such as `function(pred, uncertainty_params) sample_normal(pred, uncertainty_params, rounded = TRUE)`. The variance estimator in `fit_normal()` uses the continuous normal likelihood in either case. All three samplers share structural input validation, with variance checks specific to the normal and Skellam samplers (#500).
 - The error messages from `fit_nb()` for negative observations or predictions now point to the observation models that support negative values (#369).
 - Fixed a bug in `preprocess_negative_values()` where the first few entries of the reporting triangle were unintentionally truncated to integers. Non-integer reporting triangles now retain their fractional values after preprocessing (#505).
-- `fit_nb()` now gives an informative error when observations are non-integer.
+- `fit_nb()` now gives an informative error when observations are non-integer, which points to `fit_normal()` for continuous observations such as percentages or rates.
 
 ## Documentation
 

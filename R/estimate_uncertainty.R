@@ -482,7 +482,8 @@ fit_nb <- function(x, mu) {
   if (!isTRUE(check_integerish(x))) {
     cli_abort(c(
       "Non-integer values detected in observations for uncertainty estimation",
-      x = "fit_nb() requires non-negative integer (count) observations"
+      x = "fit_nb() requires non-negative integer (count) observations",
+      i = "For non-integer observations, such as percentages or rates, use an observation model that supports continuous values, such as fit_normal()" # nolint: line_length_linter
     ))
   }
   nllik <- function(size) {

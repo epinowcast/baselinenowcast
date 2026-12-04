@@ -874,3 +874,63 @@ test_that("baselinenowcast with ref time aggregator is same with both dataframe 
     tol = 0.01
   )
 })
+
+test_that("baselinenowcast.data.frame accepts custom column names", {
+  renamed_data <- covid_data_single_strata_wday
+  names(renamed_data)[match(
+    c("reference_date", "report_date", "count"), names(renamed_data)
+  )] <- c("onset", "reported", "cases")
+
+  set.seed(123)
+  default_names <- baselinenowcast_test(
+    covid_data_single_strata_wday,
+    strata_cols = c("age_group", "location"),
+    draws = 10
+  )
+  set.seed(123)
+  custom_names <- baselinenowcast_test(
+    renamed_data,
+    strata_cols = c("age_group", "location"),
+    draws = 10,
+    reference_date = "onset",
+    report_date = "reported",
+    count = "cases"
+  )
+  expect_identical(custom_names, default_names)
+})
+
+test_that("baselinenowcast.data.frame errors on invalid custom column names", {
+  renamed_data <- covid_data_single_strata_wday
+  names(renamed_data)[names(renamed_data) == "count"] <- "cases"
+
+  # Specified column is not in the data
+  expect_error(
+    baselinenowcast_test(renamed_data, count = "not_a_column"),
+    regexp = "must include"
+  )
+  # The default `count` column is no longer present
+  expect_error(
+    baselinenowcast_test(renamed_data),
+    regexp = "must include"
+  )
+  # Column names must be single strings
+  expect_error(
+    baselinenowcast_test(renamed_data, count = c("cases", "count")),
+    regexp = "count"
+  )
+  # A strata column cannot also be a required column
+  expect_error(
+    baselinenowcast_test(
+      renamed_data,
+      count = "cases",
+      strata_cols = "cases"
+    ),
+    regexp = "`strata_cols` cannot contain any of the required columns"
+  )
+  # Renaming cannot duplicate an existing column name
+  renamed_data$count <- 1
+  expect_error(
+    baselinenowcast_test(renamed_data, count = "cases"),
+    regexp = "duplicate column names"
+  )
+})

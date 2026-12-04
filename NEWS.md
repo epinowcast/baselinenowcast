@@ -2,6 +2,7 @@
 
 ## Package
 
+- `baselinenowcast.data.frame()` now takes `reference_date`, `report_date` and `count` arguments naming the input columns, as `as_reporting_triangle()` does, so observations no longer need to be in a column named `count`. Both functions now error if renaming would duplicate an existing column name (#510).
 - Fixed a bug in `preprocess_negative_values()` where the first few entries of the reporting triangle were unintentionally truncated to integers. Non-integer reporting triangles now retain their fractional values after preprocessing (#505).
 - `fit_nb()` now gives an informative error when observations are non-integer.
 

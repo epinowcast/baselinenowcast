@@ -18,6 +18,9 @@ indexed by reference date and report date}
   strata_cols = NULL,
   strata_sharing = "none",
   preprocess = preprocess_negative_values,
+  reference_date = "reference_date",
+  report_date = "report_date",
+  count = "count",
   ...
 )
 }
@@ -103,6 +106,16 @@ redistributing them to earlier delays. Set to NULL if you want to preserve
 negative values. Custom preprocess functions must accept a \code{validate}
 parameter (defaults to TRUE) to enable validation optimisation in internal
 function chains.}
+
+\item{reference_date}{Character string indicating the name of the
+column which represents the reference date, or the date of the primary
+event occurrence.}
+
+\item{report_date}{Character string indicating the name of the
+column which represents the date the primary event was reported.}
+
+\item{count}{Character string indicating the name of the column
+containing the number of incident cases on each reference and report date.}
 
 \item{...}{Additional arguments passed to
 \code{\link[=estimate_uncertainty]{estimate_uncertainty()}}

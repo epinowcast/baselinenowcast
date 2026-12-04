@@ -2,6 +2,17 @@
 
 ## baselinenowcast (development version)
 
+### Package
+
+- Fixed a bug in
+  [`preprocess_negative_values()`](https://baselinenowcast.epinowcast.org/dev/reference/preprocess_negative_values.md)
+  where the first few entries of the reporting triangle were
+  unintentionally truncated to integers. Non-integer reporting triangles
+  now retain their fractional values after preprocessing
+  ([\#505](https://github.com/epinowcast/baselinenowcast/issues/505)).
+- [`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md)
+  now gives an informative error when observations are non-integer.
+
 ### Documentation
 
 - fix typo in

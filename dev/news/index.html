@@ -56,6 +56,12 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="baselinenowcast-development-version">baselinenowcast (development version)<a class="anchor" aria-label="anchor" href="#baselinenowcast-development-version"></a></h2>
 <div class="section level3">
+<h3 id="package-development-version">Package<a class="anchor" aria-label="anchor" href="#package-development-version"></a></h3>
+<ul><li>Fixed a bug in <code><a href="../reference/preprocess_negative_values.html">preprocess_negative_values()</a></code> where the first few entries of the reporting triangle were unintentionally truncated to integers. Non-integer reporting triangles now retain their fractional values after preprocessing (<a href="https://github.com/epinowcast/baselinenowcast/issues/505" class="external-link">#505</a>).</li>
+<li>
+<code><a href="../reference/fit_nb.html">fit_nb()</a></code> now gives an informative error when observations are non-integer.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
 <ul><li>fix typo in <code><a href="../reference/estimate_delay.html">estimate_delay()</a></code> documentation.</li>
 </ul></div>

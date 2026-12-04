@@ -285,12 +285,19 @@ baselinenowcast.reporting_triangle <- function(
 #' @inheritParams allocate_reference_times
 #' @importFrom purrr set_names map_dfr
 #' @importFrom checkmate assert_subset assert_character assert_names
+#'   assert_string
 #'   assert_date
 #' @importFrom cli cli_inform
 #' @family baselinenowcast_df
 #' @export
 #' @method baselinenowcast data.frame
-#' @returns Data.frame of class \code{\link{baselinenowcast_df}}
+#' @returns Data.frame of class \code{\link{baselinenowcast_df}}, with
+#'   columns `reference_date`, `pred_count`, `draw`, `output_type` and
+#'   `nowcast`, plus one column for each of `strata_cols`. These column
+#'   names are always the standard names: if `reference_date` or `count`
+#'   name different columns in `data`, the output still uses
+#'   `reference_date` for the reference dates and `pred_count` for the
+#'   nowcast values.
 #' @examples
 #' # Filter data to exclude most recent report dates and limit to 75
 #' # reference dates
@@ -319,12 +326,25 @@ baselinenowcast.data.frame <- function(
   strata_cols = NULL,
   strata_sharing = "none",
   preprocess = preprocess_negative_values,
+  reference_date = "reference_date",
+  report_date = "report_date",
+  count = "count",
   ...
 ) {
   output_type <- arg_match(output_type)
+  assert_string(reference_date)
+  assert_string(report_date)
+  assert_string(count)
   assert_names(colnames(data),
-    must.include = c("reference_date", "report_date", "count")
+    must.include = c(reference_date, report_date, count)
   )
+  .validate_strata_cols(
+    strata_cols,
+    data,
+    required_cols = c(reference_date, report_date, count)
+  )
+  # Use the standard column names internally
+  data <- .rename_cols(data, old_names = c(reference_date, report_date, count))
   assert_character(delays_unit)
   assert_character(strata_sharing)
   assert_character(output_type)
@@ -353,10 +373,6 @@ baselinenowcast.data.frame <- function(
     data_clean <- data
   }
 
-  .validate_strata_cols(
-    strata_cols,
-    data_clean
-  )
   assert_date(data_clean$reference_date)
   assert_date(data_clean$report_date)
 
@@ -477,18 +493,22 @@ baselinenowcast.data.frame <- function(
 #' Validate each of the strata columns passed to baselinenowcast
 #'
 #' @inheritParams baselinenowcast.data.frame
+#' @param required_cols Character vector of the names of the reference date,
+#'   report date and count columns in `data`.
 #' @keywords internal
 #' @returns NULL
-.validate_strata_cols <- function(strata_cols, data) {
-  conflicting_cols <- intersect(strata_cols, c(
-    "reference_date",
-    "report_date",
-    "count"
-  ))
+.validate_strata_cols <- function(strata_cols,
+                                  data,
+                                  required_cols = c(
+                                    "reference_date",
+                                    "report_date",
+                                    "count"
+                                  )) {
+  conflicting_cols <- intersect(strata_cols, required_cols)
   if (length(conflicting_cols) > 0) {
     cli_abort(
       message = c(
-        "`strata_cols` cannot contain any of the required columns of: reference_date, report_date, count .", # nolint
+        "`strata_cols` cannot contain any of the required columns of: {required_cols}.", # nolint
         "i" = "Found: {conflicting_cols} in `strata_cols`" # nolint
       )
     )

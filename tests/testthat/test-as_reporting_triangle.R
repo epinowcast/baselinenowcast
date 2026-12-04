@@ -317,3 +317,12 @@ test_that("`as_reporting_triangle()` appropriately messages if there is nothing 
     truncate_to_delay(max_delay = 10)
   expect_false(anyNA(rep_tri))
 })
+
+test_that("as_reporting_triangle errors if renaming would duplicate a column", {
+  data <- syn_nssp_df[syn_nssp_df$report_date <= "2026-04-01", ]
+  data$cases <- data$count
+  expect_error(
+    as_reporting_triangle(data, count = "cases"),
+    regexp = "duplicate column names"
+  )
+})

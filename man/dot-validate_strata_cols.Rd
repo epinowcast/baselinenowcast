@@ -4,7 +4,11 @@
 \alias{.validate_strata_cols}
 \title{Validate each of the strata columns passed to baselinenowcast}
 \usage{
-.validate_strata_cols(strata_cols, data)
+.validate_strata_cols(
+  strata_cols,
+  data,
+  required_cols = c("reference_date", "report_date", "count")
+)
 }
 \arguments{
 \item{strata_cols}{Vector of character strings indicating the names of the
@@ -31,6 +35,9 @@ can be included. The user can specify these columns with the
 \code{strata_cols} argument, otherwise it will be assumed that the \code{data}
 contains only data for a single strata.
 }}
+
+\item{required_cols}{Character vector of the names of the reference date,
+report date and count columns in \code{data}.}
 }
 \description{
 Validate each of the strata columns passed to baselinenowcast

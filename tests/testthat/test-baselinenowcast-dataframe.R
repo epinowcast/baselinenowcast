@@ -704,7 +704,6 @@ test_that(paste0(
 })
 
 test_that("baselinenowcast_test: ref_time_aggregator works correctly across all strata", { # nolint
-  skip_on_cran()
   set.seed(123)
   result_default <- baselinenowcast_test(
     data = covid_data,
@@ -836,7 +835,6 @@ test_that("baselinenowcast_test: ref_time_aggregator works correctly across all 
 })
 
 test_that("baselinenowcast with ref time aggregator is same with both dataframe and reporting triangle method", { # nolint
-  skip_on_cran()
   skip_if_not_installed("dplyr")
   set.seed(123)
   covid_data_single_group <- filter(

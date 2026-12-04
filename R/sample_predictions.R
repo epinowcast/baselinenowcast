@@ -116,10 +116,12 @@ sample_prediction <- function(
   ))
 
   # Pad with 0s for the fully observed rows, which are before
-  # the max_t - n_horizons
+  # the max_t - n_horizons. Use the number of columns of the draws, which is
+  # one for a single draw but `draws` when called from `sample_predictions()`
+  # or `sample_nowcasts()`.
   top_matrix <- matrix(0,
     nrow = max_t - n_horizons,
-    ncol = ncol(mean_pred_agg)
+    ncol = ncol(draw_pred)
   )
   draw_pred_agg <- rbind(
     top_matrix,
@@ -203,7 +205,8 @@ combine_obs_with_pred <- function(
 #'
 #' @param draws Integer indicating the number of draws of the predicted
 #'    nowcast vector to generate. Default is `1000`.
-#' @param ... Additional arguments passed to `sample_prediction`.
+#' @param ... Additional arguments passed to [sample_prediction()]: the
+#'    `ref_time_aggregator` and `delay_aggregator`.
 #' @inheritParams sample_prediction
 #' @returns Dataframe containing the predicted point nowcast vectors indexed by
 #'    predicted count (`pred_count`), reference date (`reference_date`), and
@@ -249,34 +252,22 @@ sample_predictions <- function(
   reporting_triangle,
   uncertainty_params,
   draws = 1000,
+  uncertainty_sampler = sample_nb,
   ...
 ) {
   assert_integerish(draws, lower = 1)
   reference_dates <- get_reference_dates(reporting_triangle)
 
-  draws_df_list <- lapply(seq_len(draws), function(i) {
-    pred_counts <- sample_prediction(
-      point_nowcast_matrix,
-      reporting_triangle,
-      uncertainty_params,
-      ...
-    )
-    # If aggregating, we need to pad with NAs
-    pred_counts_padded <- c(
-      rep(
-        NA,
-        length(reference_dates) - length(pred_counts)
-      ),
-      pred_counts
-    )
-    return(data.frame(
-      pred_count = pred_counts_padded,
-      reference_date = reference_dates,
-      draw = i
-    ))
-  })
-
-  draws_df <- Reduce(rbind, draws_df_list)
+  # The deterministic steps in `sample_prediction()` run once; only the
+  # sampler is called `draws` times. Returns a matrix with one column per draw.
+  pred_draws <- sample_prediction(
+    point_nowcast_matrix,
+    reporting_triangle,
+    uncertainty_params,
+    uncertainty_sampler = .repeat_sampler(uncertainty_sampler, draws),
+    ...
+  )
+  draws_df <- .draws_matrix_to_df(pred_draws, reference_dates, draws)
 
   return(draws_df)
 }
@@ -341,7 +332,9 @@ sample_nowcast <- function(
 #' Generate multiple draws of a nowcast combining observed and predicted values
 #'
 #' @inheritParams sample_predictions
-#' @param ... Additional arguments passed to `sample_nowcast`.
+#' @param ... Additional arguments passed to [sample_prediction()] and
+#'    [combine_obs_with_pred()]: the `ref_time_aggregator` and
+#'    `delay_aggregator`.
 #' @returns Dataframe containing information for multiple draws with columns
 #'  for the reference date (`reference_date`), the predicted counts
 #'  (`pred_count`), and the draw number (`draw`). Returns predictions for all
@@ -374,33 +367,87 @@ sample_nowcasts <- function(
   reporting_triangle,
   uncertainty_params,
   draws = 1000,
+  uncertainty_sampler = sample_nb,
   ...
 ) {
   reference_dates <- get_reference_dates(reporting_triangle)
 
-  draws_df_list <- lapply(seq_len(draws), function(i) {
-    pred_counts <- sample_nowcast(
-      point_nowcast_matrix,
-      reporting_triangle,
-      uncertainty_params,
-      ...
-    )
-    # If aggregating, we need to pad with NAs
-    pred_counts_padded <- c(
-      rep(
-        NA,
-        length(reference_dates) - length(pred_counts)
-      ),
-      pred_counts
-    )
+  # The deterministic steps in `sample_prediction()` run once; only the
+  # sampler is called `draws` times. Returns a matrix with one column per draw.
+  pred_draws <- sample_prediction(
+    point_nowcast_matrix,
+    reporting_triangle,
+    uncertainty_params,
+    uncertainty_sampler = .repeat_sampler(uncertainty_sampler, draws),
+    ...
+  )
+  # Add the observed counts once; they are added to every draw (column)
+  nowcast_draws <- combine_obs_with_pred(pred_draws, reporting_triangle, ...)
+  draws_df <- .draws_matrix_to_df(nowcast_draws, reference_dates, draws)
 
-    return(data.frame(
-      pred_count = pred_counts_padded,
-      reference_date = reference_dates,
-      draw = i
-    ))
-  })
+  return(draws_df)
+}
 
-  draws_df <- Reduce(rbind, draws_df_list)
+#' Repeat an uncertainty sampler for multiple draws
+#'
+#' Creates a sampler that calls the single-draw `uncertainty_sampler`
+#'   `draws` times and returns the draws as the columns of a matrix. The
+#'   sampler is called once per draw, in order, so the draws are the same as
+#'   calling it `draws` times. This lets [sample_prediction()] do its
+#'   deterministic steps once while sampling all the draws.
+#'
+#' @inheritParams sample_predictions
+#' @returns A function with arguments `pred` and `uncertainty_params` (the
+#'   same arguments as `uncertainty_sampler`) that returns a matrix with one
+#'   row per element of `pred` and one column per draw.
+#' @keywords internal
+.repeat_sampler <- function(uncertainty_sampler, draws) {
+  sample_all_draws <- function(pred, uncertainty_params) {
+    # A list with one element per draw, each a vector of length `pred`
+    draw_list <- lapply(seq_len(draws), function(i) {
+      single_draw <- uncertainty_sampler(
+        pred = pred,
+        uncertainty_params = uncertainty_params
+      )
+      return(as.vector(single_draw))
+    })
+    # Rows are the elements of `pred`, columns are the draws
+    draws_matrix <- matrix(
+      unlist(draw_list),
+      nrow = length(pred),
+      ncol = draws
+    )
+    return(draws_matrix)
+  }
+  return(sample_all_draws)
+}
+
+#' Convert a matrix of draws into a long data.frame
+#'
+#' @param draws_matrix Matrix of draws with one row per (aggregated) reference
+#'   time and one column per draw. A one-column matrix is repeated across
+#'   `draws` (when there is nothing to predict, no draws are sampled).
+#' @param reference_dates Vector of reference dates of the reporting triangle.
+#' @inheritParams sample_predictions
+#' @returns Data.frame with columns `pred_count`, `reference_date` and `draw`,
+#'   ordered by draw and then reference date. If using a `ref_time_aggregator`
+#'   that returns fewer reference times, the earliest reference dates are `NA`.
+#' @keywords internal
+.draws_matrix_to_df <- function(draws_matrix, reference_dates, draws) {
+  draws_matrix <- as.matrix(draws_matrix)
+  if (ncol(draws_matrix) == 1 && draws > 1) {
+    draws_matrix <- draws_matrix[, rep(1, draws), drop = FALSE]
+  }
+  n_dates <- length(reference_dates)
+  # If aggregating, we need to pad with NAs
+  padded <- rbind(
+    matrix(NA, nrow = n_dates - nrow(draws_matrix), ncol = draws),
+    draws_matrix
+  )
+  draws_df <- data.frame(
+    pred_count = as.vector(padded),
+    reference_date = rep(reference_dates, times = draws),
+    draw = rep(seq_len(draws), each = n_dates)
+  )
   return(draws_df)
 }

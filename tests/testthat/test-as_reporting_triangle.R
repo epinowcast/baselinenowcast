@@ -326,3 +326,17 @@ test_that("as_reporting_triangle errors if renaming would duplicate a column", {
     regexp = "duplicate column names"
   )
 })
+
+test_that("as_reporting_triangle allows swapping standard column names", {
+  data <- syn_nssp_df[syn_nssp_df$report_date <= "2026-04-01", ]
+  swapped <- data
+  names(swapped)[match(c("reference_date", "report_date"), names(data))] <-
+    c("report_date", "reference_date")
+  expect_identical(
+    as_reporting_triangle(swapped,
+      reference_date = "report_date",
+      report_date = "reference_date"
+    ),
+    as_reporting_triangle(data)
+  )
+})

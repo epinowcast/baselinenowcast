@@ -237,18 +237,19 @@ as_reporting_triangle.matrix <- function(data,
 .rename_cols <- function(data,
                          old_names) {
   new_names <- c("reference_date", "report_date", "count")
-  # A standard name that is already a different column in `data` would be
-  # duplicated by the renaming.
-  clashing <- new_names[new_names != old_names & new_names %in% names(data)]
+  col_names <- names(data)
+  idx <- match(col_names, old_names)
+  col_names[!is.na(idx)] <- new_names[idx[!is.na(idx)]]
+  # Check the resulting names rather than the targets, so that swaps (e.g.
+  # reference and report date columns named the other way round) are allowed.
+  clashing <- unique(col_names[duplicated(col_names)])
   if (length(clashing) > 0) {
     cli_abort(c(
       "Renaming columns would create duplicate column names.",
       i = "`data` already has a column named {.val {clashing}}, which is not the column specified for it. Remove or rename the existing column first." # nolint
     ))
   }
-  names(data)[names(data) %in% old_names] <- new_names[match(
-    names(data)[names(data) %in% old_names], old_names
-  )]
+  names(data) <- col_names
   return(data)
 }
 

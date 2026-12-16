@@ -30,8 +30,7 @@ Use with uncertainty parameters estimated with \code{\link[=fit_normal]{fit_norm
 
 To use rounding as the \code{uncertainty_sampler} in \code{\link[=baselinenowcast]{baselinenowcast()}} or
 \code{\link[=sample_nowcasts]{sample_nowcasts()}}, pass a two-argument function, e.g.
-\code{function(pred, uncertainty_params) sample_normal(pred, uncertainty_params, rounded = TRUE)}. For non-integer reporting triangles,
-use \code{preprocess = NULL} in \code{\link[=baselinenowcast]{baselinenowcast()}} to retain fractional values.
+\code{function(pred, uncertainty_params) sample_normal(pred, uncertainty_params, rounded = TRUE)}.
 
 Adapted from code written (under an Apache 2.0 license) in the
 CDCgov/nowcastNHSN package.

@@ -11,7 +11,7 @@ A data.frame with 1,283 rows and 3 columns.
 \item{report_date}{Saturday ending the week of publication. This is a
 weekly index derived from the archive issue week, not the exact
 publication date.}
-\item{count}{Numeric change in the published percentage, in percentage
+\item{pct}{Numeric change in the published percentage, in percentage
 points, including the initial report. Summing successive increments
 for a reference week reconstructs its published percentage.}
 }
@@ -35,16 +35,27 @@ arise from changes to the number of influenza visits or total ED visits.
 The unsmoothed \code{pct_ed_visits_influenza} signal is extracted for
 reference weeks 202444-202535 and issue weeks 202445-202545. The first
 reference week ends on 2024-11-02 and the last on 2025-08-30. The dataset
-retains fractional increments and downward revisions. Use
-\code{preprocess = NULL} and a continuous observation model such as
-\code{\link[=fit_normal]{fit_normal()}} with \code{\link[=sample_normal]{sample_normal()}} when nowcasting these data.
-The \code{count} column contains percentage-point increments, not case counts
-or percentages to be averaged across report dates. See
+retains fractional increments and downward revisions. Use a continuous
+observation model such as \code{\link[=fit_normal]{fit_normal()}} with \code{\link[=sample_normal]{sample_normal()}} when
+nowcasting these data. The default \code{\link[=preprocess_negative_values]{preprocess_negative_values()}}
+redistributes downward revisions to earlier delays while keeping
+fractional values; use \code{preprocess = NULL} in \code{\link[=baselinenowcast]{baselinenowcast()}} to
+retain them instead. The \code{pct} column contains percentage-point
+increments, not percentages to be averaged across report dates. Pass
+\code{count = "pct"} to \code{\link[=as_reporting_triangle]{as_reporting_triangle()}} to use it as the observed
+values. See
 \code{data-raw/nssp_mt_flu_pct.R} for extraction and reconstruction checks.
 }
 \examples{
 # Downward revisions in percentage points
-nssp_mt_flu_pct_df[nssp_mt_flu_pct_df$count < 0, ]
+nssp_mt_flu_pct_df[nssp_mt_flu_pct_df$pct < 0, ]
+
+# Create a reporting triangle from the percentage-point increments
+as_reporting_triangle(
+  nssp_mt_flu_pct_df,
+  delays_unit = "weeks",
+  count = "pct"
+)
 }
 \seealso{
 Example datasets

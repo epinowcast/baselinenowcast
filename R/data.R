@@ -205,25 +205,36 @@
 #'   \item{report_date}{Saturday ending the week of publication. This is a
 #'     weekly index derived from the archive issue week, not the exact
 #'     publication date.}
-#'   \item{count}{Numeric change in the published percentage, in percentage
+#'   \item{pct}{Numeric change in the published percentage, in percentage
 #'     points, including the initial report. Summing successive increments
 #'     for a reference week reconstructs its published percentage.}
 #' }
 #' @details The unsmoothed `pct_ed_visits_influenza` signal is extracted for
 #'   reference weeks 202444-202535 and issue weeks 202445-202545. The first
 #'   reference week ends on 2024-11-02 and the last on 2025-08-30. The dataset
-#'   retains fractional increments and downward revisions. Use
-#'   `preprocess = NULL` and a continuous observation model such as
-#'   [fit_normal()] with [sample_normal()] when nowcasting these data.
-#'   The `count` column contains percentage-point increments, not case counts
-#'   or percentages to be averaged across report dates. See
+#'   retains fractional increments and downward revisions. Use a continuous
+#'   observation model such as [fit_normal()] with [sample_normal()] when
+#'   nowcasting these data. The default [preprocess_negative_values()]
+#'   redistributes downward revisions to earlier delays while keeping
+#'   fractional values; use `preprocess = NULL` in [baselinenowcast()] to
+#'   retain them instead. The `pct` column contains percentage-point
+#'   increments, not percentages to be averaged across report dates. Pass
+#'   `count = "pct"` to [as_reporting_triangle()] to use it as the observed
+#'   values. See
 #'   `data-raw/nssp_mt_flu_pct.R` for extraction and reconstruction checks.
 #' @source NSSP ED-visit percentages, accessed via the Delphi Epidata API
 #'   (\url{https://cmu-delphi.github.io/delphi-epidata/api/covidcast-signals/nssp.html}). # nolint
 #' @family example_data
 #' @examples
 #' # Downward revisions in percentage points
-#' nssp_mt_flu_pct_df[nssp_mt_flu_pct_df$count < 0, ]
+#' nssp_mt_flu_pct_df[nssp_mt_flu_pct_df$pct < 0, ]
+#'
+#' # Create a reporting triangle from the percentage-point increments
+#' as_reporting_triangle(
+#'   nssp_mt_flu_pct_df,
+#'   delays_unit = "weeks",
+#'   count = "pct"
+#' )
 "nssp_mt_flu_pct_df"
 
 #' Incident COVID-19 hospitalisations indexed by the date of positive test

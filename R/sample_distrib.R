@@ -39,8 +39,7 @@ sample_nb <- function(pred, uncertainty_params) {
 #'   To use rounding as the `uncertainty_sampler` in [baselinenowcast()] or
 #'   [sample_nowcasts()], pass a two-argument function, e.g.
 #'   `function(pred, uncertainty_params) sample_normal(pred,
-#'   uncertainty_params, rounded = TRUE)`. For non-integer reporting triangles,
-#'   use `preprocess = NULL` in [baselinenowcast()] to retain fractional values.
+#'   uncertainty_params, rounded = TRUE)`.
 #'
 #'   Adapted from code written (under an Apache 2.0 license) in the
 #'   CDCgov/nowcastNHSN package.

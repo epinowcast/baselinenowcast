@@ -358,7 +358,11 @@ ggplot(nowcast_summary, aes(x = reference_date)) +
       "Eventually reported" = "black",
       "Available at nowcast date" = "darkred"
     ),
-    breaks = c("Point nowcast", "Eventually reported", "Available at nowcast date")
+    breaks = c(
+      "Point nowcast",
+      "Eventually reported",
+      "Available at nowcast date"
+    )
   ) +
   guides(colour = guide_legend(override.aes = list(
     linetype = c("solid", "blank", "blank"),
@@ -429,7 +433,7 @@ ggplot(pct_summary, aes(x = reference_date)) +
   scale_colour_manual(
     name = NULL,
     values = c(
-      "Median" = "steelblue",
+      Median = "steelblue",
       "Eventually reported" = "black",
       "Available at nowcast date" = "darkred"
     ),
@@ -551,7 +555,8 @@ forecasts_bounded <- forecasts |>
   )
 
 forecasts_log <- transform_forecasts(
-  forecasts_bounded, fun = log_shift, offset = 1, append = FALSE
+  forecasts_bounded,
+  fun = log_shift, offset = 1, append = FALSE
 )
 
 scores <- forecasts_log |>

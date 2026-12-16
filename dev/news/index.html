@@ -57,7 +57,8 @@
 <h2 class="pkg-version" data-toc-text="development version" id="baselinenowcast-development-version">baselinenowcast (development version)<a class="anchor" aria-label="anchor" href="#baselinenowcast-development-version"></a></h2>
 <div class="section level3">
 <h3 id="package-development-version">Package<a class="anchor" aria-label="anchor" href="#package-development-version"></a></h3>
-<ul><li>Fixed a bug in <code><a href="../reference/preprocess_negative_values.html">preprocess_negative_values()</a></code> where the first few entries of the reporting triangle were unintentionally truncated to integers. Non-integer reporting triangles now retain their fractional values after preprocessing (<a href="https://github.com/epinowcast/baselinenowcast/issues/505" class="external-link">#505</a>).</li>
+<ul><li>Fixed <code><a href="../reference/baselinenowcast.data.frame.html">baselinenowcast.data.frame()</a></code> not passing <code>...</code> (e.g. <code>ref_time_aggregator</code>, <code>delay_aggregator</code>) to <code><a href="../reference/estimate_uncertainty_retro.html">estimate_uncertainty_retro()</a></code> when estimating shared uncertainty parameters with <code>strata_sharing = "uncertainty"</code> (<a href="https://github.com/epinowcast/baselinenowcast/issues/501" class="external-link">#501</a>).</li>
+<li>Fixed a bug in <code><a href="../reference/preprocess_negative_values.html">preprocess_negative_values()</a></code> where the first few entries of the reporting triangle were unintentionally truncated to integers. Non-integer reporting triangles now retain their fractional values after preprocessing (<a href="https://github.com/epinowcast/baselinenowcast/issues/505" class="external-link">#505</a>).</li>
 <li>
 <code><a href="../reference/fit_nb.html">fit_nb()</a></code> now gives an informative error when observations are non-integer.</li>
 </ul></div>

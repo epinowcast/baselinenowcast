@@ -4,6 +4,13 @@
 
 ### Package
 
+- Fixed
+  [`baselinenowcast.data.frame()`](https://baselinenowcast.epinowcast.org/dev/reference/baselinenowcast.data.frame.md)
+  not passing `...` (e.g. `ref_time_aggregator`, `delay_aggregator`) to
+  [`estimate_uncertainty_retro()`](https://baselinenowcast.epinowcast.org/dev/reference/estimate_uncertainty_retro.md)
+  when estimating shared uncertainty parameters with
+  `strata_sharing = "uncertainty"`
+  ([\#501](https://github.com/epinowcast/baselinenowcast/issues/501)).
 - Fixed a bug in
   [`preprocess_negative_values()`](https://baselinenowcast.epinowcast.org/dev/reference/preprocess_negative_values.md)
   where the first few entries of the reporting triangle were

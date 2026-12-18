@@ -281,3 +281,23 @@ test_that("sample_nowcasts errors if delay agrgegator returns a matrix", {
     regexp = "Got 4 columns from `delay_aggregator`"
   )
 })
+
+test_that("sample_nowcasts works when delay aggregator returns a one-column matrix", { # nolint
+  one_col_agg <- function(x) matrix(rowSums(x, na.rm = TRUE), ncol = 1)
+  set.seed(123)
+  result <- sample_nowcasts(
+    point_nowcast_matrix,
+    reporting_triangle,
+    dispersion,
+    draws = 2,
+    delay_aggregator = one_col_agg
+  )
+  set.seed(123)
+  expected <- sample_nowcasts(
+    point_nowcast_matrix,
+    reporting_triangle,
+    dispersion,
+    draws = 2
+  )
+  expect_identical(result, expected)
+})

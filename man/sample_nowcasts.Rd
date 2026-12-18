@@ -9,6 +9,7 @@ sample_nowcasts(
   reporting_triangle,
   uncertainty_params,
   draws = 1000,
+  uncertainty_sampler = sample_nb,
   ...
 )
 }
@@ -31,7 +32,16 @@ a horizon of 1 is the last entry).}
 \item{draws}{Integer indicating the number of draws of the predicted
 nowcast vector to generate. Default is \code{1000}.}
 
-\item{...}{Additional arguments passed to \code{sample_nowcast}.}
+\item{uncertainty_sampler}{Function that ingests a vector or matrix of
+predictions and a vector of uncertainty parameters and generates draws
+from the observation model. Default is \code{sample_nb} which expects
+arguments \code{pred} for the vector of predictions and uncertainty parameters
+for the corresponding vector of uncertainty parameters, and draws from a
+negative binomial for each element of the vector.}
+
+\item{...}{Additional arguments passed to \code{\link[=sample_prediction]{sample_prediction()}} and
+\code{\link[=combine_obs_with_pred]{combine_obs_with_pred()}}: the \code{ref_time_aggregator} and
+\code{delay_aggregator}.}
 }
 \value{
 Dataframe containing information for multiple draws with columns

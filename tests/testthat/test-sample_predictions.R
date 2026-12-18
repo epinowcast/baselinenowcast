@@ -80,6 +80,58 @@ test_that("sample_predictions: draws are distinct and properly indexed", {
   expect_gt(length(unique(unlist(draw_vals))), n_draws)
 })
 
+test_that("sample_predictions: draws match repeated sample_prediction() calls for a fixed seed", { # nolint
+  skip_if_not_installed("zoo")
+  n_draws <- 5
+  # Draws per call to sample_prediction(), as before the deterministic steps
+  # were hoisted out of the per-draw loop
+  draws_one_at_a_time <- function(...) {
+    draws <- lapply(seq_len(n_draws), function(i) sample_prediction(...))
+    return(unlist(draws))
+  }
+
+  set.seed(123)
+  result <- sample_predictions(
+    point_nowcast_matrix,
+    reporting_triangle,
+    dispersion,
+    draws = n_draws
+  )
+  set.seed(123)
+  expected <- draws_one_at_a_time(
+    point_nowcast_matrix,
+    reporting_triangle,
+    dispersion
+  )
+  expect_identical(result$pred_count, expected)
+
+  # Also holds with deterministic ref time and delay aggregators
+  rolling_sum <- function(x) zoo::rollsum(x, k = 2, align = "right")
+  delay_sum <- function(x) rowSums(x[, 1:2, drop = FALSE], na.rm = TRUE)
+  set.seed(123)
+  result_agg <- sample_predictions(
+    point_nowcast_matrix,
+    reporting_triangle,
+    dispersion,
+    draws = n_draws,
+    ref_time_aggregator = rolling_sum,
+    delay_aggregator = delay_sum
+  )
+  set.seed(123)
+  expected_agg <- draws_one_at_a_time(
+    point_nowcast_matrix,
+    reporting_triangle,
+    dispersion,
+    ref_time_aggregator = rolling_sum,
+    delay_aggregator = delay_sum
+  )
+  # sample_predictions() pads the reference times lost to aggregation with NA
+  expect_identical(
+    result_agg$pred_count[!is.na(result_agg$pred_count)],
+    expected_agg
+  )
+})
+
 test_that("sample_predictions: time index is correctly assigned", {
   # Setup test data
   point_nowcast_matrix <- matrix(

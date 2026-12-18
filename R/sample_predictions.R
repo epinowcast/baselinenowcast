@@ -196,7 +196,8 @@ combine_obs_with_pred <- function(
 ) {
   aggr_reporting_triangle <- ref_time_aggregator(reporting_triangle)
   obs_counts_agg <- delay_aggregator(aggr_reporting_triangle)
-  return(obs_counts_agg + predicted_counts)
+  # A vector, so it is added to every draw (column) of `predicted_counts`
+  return(drop(obs_counts_agg) + predicted_counts)
 }
 
 

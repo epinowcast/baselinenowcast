@@ -54,6 +54,8 @@ Example datasets
 [`covid19_data`](https://baselinenowcast.epinowcast.org/dev/reference/covid19_data.md),
 [`example_reporting_triangle`](https://baselinenowcast.epinowcast.org/dev/reference/example_reporting_triangle.md),
 [`germany_covid19_hosp`](https://baselinenowcast.epinowcast.org/dev/reference/germany_covid19_hosp.md),
+[`nhsn_mt_flu_df`](https://baselinenowcast.epinowcast.org/dev/reference/nhsn_mt_flu_df.md),
+[`nssp_mt_flu_pct_df`](https://baselinenowcast.epinowcast.org/dev/reference/nssp_mt_flu_pct_df.md),
 [`syn_nssp_df`](https://baselinenowcast.epinowcast.org/dev/reference/syn_nssp_df.md),
 [`syn_nssp_line_list`](https://baselinenowcast.epinowcast.org/dev/reference/syn_nssp_line_list.md)
 

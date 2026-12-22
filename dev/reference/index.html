@@ -31,6 +31,7 @@
     <li><a class="dropdown-item" href="../articles/nomenclature.html">Nomenclature</a></li>
     <li><a class="dropdown-item" href="../articles/nssp_nowcast.html">A case study nowcasting applied to the U.S. National Syndromic Surveillance Program (NSSP) data</a></li>
     <li><a class="dropdown-item" href="../articles/evaluation_example.html">An example of how to evaluate nowcast performance under different model specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/nhsn_downward_revisions.html">Nowcasting with downward revisions: counts and percentages</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -503,6 +504,20 @@
 
         </dt>
         <dd>Fit a negative binomial to a vector of observations and expectations</dd>
+
+        <dt>
+
+          <code><a href="fit_normal.html">fit_normal()</a></code>
+
+        </dt>
+        <dd>Fit a normal observation model to a vector of observations and expectations</dd>
+
+        <dt>
+
+          <code><a href="fit_skellam.html">fit_skellam()</a></code>
+
+        </dt>
+        <dd>Fit a Skellam observation model to a vector of observations and expectations</dd>
       </dl></div><div class="section level2">
 
       <h3 id="generate-probabilistic-nowcasts">Generate probabilistic nowcasts<a class="anchor" aria-label="anchor" href="#generate-probabilistic-nowcasts"></a></h3>
@@ -526,6 +541,13 @@
 
         </dt>
         <dd>Sample from negative binomial model given a set of predictions</dd>
+
+        <dt>
+
+          <code><a href="sample_normal.html">sample_normal()</a></code>
+
+        </dt>
+        <dd>Sample from a normal model given a set of predictions</dd>
 
         <dt>
 
@@ -554,6 +576,13 @@
 
         </dt>
         <dd>Get a dataframe of multiple draws of only the predicted elements of the nowcast vector</dd>
+
+        <dt>
+
+          <code><a href="sample_skellam.html">sample_skellam()</a></code>
+
+        </dt>
+        <dd>Sample from a Skellam model given a set of predictions</dd>
       </dl></div><div class="section level2">
       <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a></h2>
 
@@ -584,6 +613,20 @@
           <span class="badge lifecycle lifecycle-deprecated">deprecated</span>
         </dt>
         <dd>Incident COVID-19 hospitalisations indexed by the date of positive test (reference date) and report date from Germany in 2021 and 2022.</dd>
+
+        <dt>
+
+          <code><a href="nhsn_mt_flu_df.html">nhsn_mt_flu_df</a></code>
+
+        </dt>
+        <dd>Weekly influenza hospital admissions in Montana with downward revisions</dd>
+
+        <dt>
+
+          <code><a href="nssp_mt_flu_pct_df.html">nssp_mt_flu_pct_df</a></code>
+
+        </dt>
+        <dd>Weekly revisions to influenza ED-visit percentages in Montana</dd>
 
         <dt>
 

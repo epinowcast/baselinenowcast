@@ -31,6 +31,7 @@
     <li><a class="dropdown-item" href="../articles/nomenclature.html">Nomenclature</a></li>
     <li><a class="dropdown-item" href="../articles/nssp_nowcast.html">A case study nowcasting applied to the U.S. National Syndromic Surveillance Program (NSSP) data</a></li>
     <li><a class="dropdown-item" href="../articles/evaluation_example.html">An example of how to evaluate nowcast performance under different model specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/nhsn_downward_revisions.html">Nowcasting with downward revisions: counts and percentages</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -101,7 +102,11 @@ predictions and a vector of uncertainty parameters and generates draws
 from the observation model. Default is <code>sample_nb</code> which expects
 arguments <code>pred</code> for the vector of predictions and uncertainty parameters
 for the corresponding vector of uncertainty parameters, and draws from a
-negative binomial for each element of the vector.</p></dd>
+negative binomial for each element of the vector. Alternatives are
+<code><a href="sample_normal.html">sample_normal()</a></code> and <code><a href="sample_skellam.html">sample_skellam()</a></code>, which can generate negative
+values (e.g. downward corrections) and should be paired with
+uncertainty parameters estimated with <code><a href="fit_normal.html">fit_normal()</a></code> and
+<code><a href="fit_skellam.html">fit_skellam()</a></code>, respectively.</p></dd>
 
 
 <dt id="arg-ref-time-aggregator">ref_time_aggregator<a class="anchor" aria-label="anchor" href="#arg-ref-time-aggregator"></a></dt>
@@ -129,9 +134,11 @@ Returns values for all reference dates in the input <code>reporting_triangle</co
     <div class="dont-index"><p>Probabilistic nowcast generation functions
 <code><a href="combine_obs_with_pred.html">combine_obs_with_pred()</a></code>,
 <code><a href="sample_nb.html">sample_nb()</a></code>,
+<code><a href="sample_normal.html">sample_normal()</a></code>,
 <code><a href="sample_nowcasts.html">sample_nowcasts()</a></code>,
 <code><a href="sample_prediction.html">sample_prediction()</a></code>,
-<code><a href="sample_predictions.html">sample_predictions()</a></code></p></div>
+<code><a href="sample_predictions.html">sample_predictions()</a></code>,
+<code><a href="sample_skellam.html">sample_skellam()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -162,11 +169,11 @@ Returns values for all reference dates in the input <code>reporting_triangle</co
 <span class="r-out co"><span class="r-pr">#&gt;</span>             534</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             364</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             459</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-28  410</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-29  619</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-30  490</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-31  385</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-04-01  524</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-28  400</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-29  656</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-30  473</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-31  387</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-04-01  384</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

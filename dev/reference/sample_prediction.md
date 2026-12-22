@@ -45,7 +45,16 @@ sample_prediction(
   model. Default is `sample_nb` which expects arguments `pred` for the
   vector of predictions and uncertainty parameters for the corresponding
   vector of uncertainty parameters, and draws from a negative binomial
-  for each element of the vector.
+  for each element of the vector. Alternatives are
+  [`sample_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_normal.md)
+  and
+  [`sample_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_skellam.md),
+  which can generate negative values (e.g. downward corrections) and
+  should be paired with uncertainty parameters estimated with
+  [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  and
+  [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md),
+  respectively.
 
 - ref_time_aggregator:
 
@@ -71,9 +80,11 @@ dates in the input `point_nowcast_matrix` (or fewer if using
 Probabilistic nowcast generation functions
 [`combine_obs_with_pred()`](https://baselinenowcast.epinowcast.org/dev/reference/combine_obs_with_pred.md),
 [`sample_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nb.md),
+[`sample_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_normal.md),
 [`sample_nowcast()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nowcast.md),
 [`sample_nowcasts()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nowcasts.md),
-[`sample_predictions()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_predictions.md)
+[`sample_predictions()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_predictions.md),
+[`sample_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_skellam.md)
 
 ## Examples
 
@@ -104,11 +115,11 @@ nowcast_pred_draw
 #>               0
 #>               0
 #>               0
-#> 2026-03-28    5
+#> 2026-03-28   11
 #> 2026-03-29   38
-#> 2026-03-30   48
-#> 2026-03-31  131
-#> 2026-04-01  236
+#> 2026-03-30  145
+#> 2026-03-31   76
+#> 2026-04-01  211
 
 # Get draws on the rolling sum
 if (requireNamespace("zoo", quietly = TRUE)) {
@@ -125,9 +136,9 @@ if (requireNamespace("zoo", quietly = TRUE)) {
 #>  [2,]    0
 #>  [3,]    0
 #>  [4,]    0
-#>  [5,]   24
-#>  [6,]  183
-#>  [7,]   19
-#>  [8,]  327
-#>  [9,]  828
+#>  [5,]   28
+#>  [6,]   68
+#>  [7,]  142
+#>  [8,]  260
+#>  [9,]  511
 ```

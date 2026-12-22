@@ -24,6 +24,12 @@
   An example walking through the low-level function interface for
   specifying a nowcast model
 
+- [Nowcasting with downward revisions: counts and
+  percentages](https://baselinenowcast.epinowcast.org/dev/articles/nhsn_downward_revisions.md):
+
+  Normal and Skellam observation models for Montana influenza admissions
+  and ED-visit percentages with downward revisions
+
 - [Nowcasting
   nomenclature](https://baselinenowcast.epinowcast.org/dev/articles/nomenclature.md):
 

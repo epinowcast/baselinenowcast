@@ -55,10 +55,12 @@ dates in the input `reporting_triangle` (or fewer if using
 
 Probabilistic nowcast generation functions
 [`sample_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nb.md),
+[`sample_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_normal.md),
 [`sample_nowcast()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nowcast.md),
 [`sample_nowcasts()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nowcasts.md),
 [`sample_prediction()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_prediction.md),
-[`sample_predictions()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_predictions.md)
+[`sample_predictions()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_predictions.md),
+[`sample_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_skellam.md)
 
 ## Examples
 

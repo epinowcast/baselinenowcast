@@ -22,7 +22,14 @@ fit_by_horizon(obs, pred, fit_model = fit_nb)
 - fit_model:
 
   Function that ingests observations and expectations and returns
-  uncertainty parameters, default is `fit_nb`.
+  uncertainty parameters, default is `fit_nb`. Available options are
+  [`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md)
+  (negative binomial),
+  [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  (normal) and
+  [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
+  (Skellam). The latter two support negative observations and
+  expectations, e.g. arising from downward corrections.
 
 ## Value
 
@@ -33,7 +40,9 @@ columns in the `obs` matrix.
 
 Observation error estimation functions
 [`estimate_uncertainty()`](https://baselinenowcast.epinowcast.org/dev/reference/estimate_uncertainty.md),
-[`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md)
+[`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md),
+[`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md),
+[`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
 
 ## Examples
 

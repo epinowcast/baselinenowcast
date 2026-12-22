@@ -39,6 +39,7 @@ number of horizons."><meta property="og:image" content="https://baselinenowcast.
     <li><a class="dropdown-item" href="../articles/nomenclature.html">Nomenclature</a></li>
     <li><a class="dropdown-item" href="../articles/nssp_nowcast.html">A case study nowcasting applied to the U.S. National Syndromic Surveillance Program (NSSP) data</a></li>
     <li><a class="dropdown-item" href="../articles/evaluation_example.html">An example of how to evaluate nowcast performance under different model specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/nhsn_downward_revisions.html">Nowcasting with downward revisions: counts and percentages</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -117,7 +118,12 @@ apply uncertainty using the same error model. Default is
 <code>pred</code> the matrix of predictions that fits each column (horizon)
 to a negative binomial observation model by default. The user can
 specify a different fitting model by replacing the
-<code>fit_model</code> argument in <code>fit_by_horizon</code>.</p></dd>
+<code>fit_model</code> argument in <code>fit_by_horizon</code>, e.g.
+<code>function(obs, pred) fit_by_horizon(obs, pred, fit_model = fit_skellam)</code>.
+See <code><a href="fit_nb.html">fit_nb()</a></code>, <code><a href="fit_normal.html">fit_normal()</a></code> and <code><a href="fit_skellam.html">fit_skellam()</a></code> for the available
+fitting models. Only <code><a href="fit_normal.html">fit_normal()</a></code> and <code><a href="fit_skellam.html">fit_skellam()</a></code> support negative
+values, e.g. from downward corrections retained with
+<code>preprocess = NULL</code>.</p></dd>
 
 
 <dt id="arg-ref-time-aggregator">ref_time_aggregator<a class="anchor" aria-label="anchor" href="#arg-ref-time-aggregator"></a></dt>
@@ -149,7 +155,9 @@ model.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Observation error estimation functions
 <code><a href="fit_by_horizon.html">fit_by_horizon()</a></code>,
-<code><a href="fit_nb.html">fit_nb()</a></code></p></div>
+<code><a href="fit_nb.html">fit_nb()</a></code>,
+<code><a href="fit_normal.html">fit_normal()</a></code>,
+<code><a href="fit_skellam.html">fit_skellam()</a></code></p></div>
     </div>
 
     <div class="section level2">

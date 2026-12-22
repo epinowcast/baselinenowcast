@@ -33,6 +33,7 @@ nowcast vector"><meta property="og:image" content="https://baselinenowcast.epino
     <li><a class="dropdown-item" href="../articles/nomenclature.html">Nomenclature</a></li>
     <li><a class="dropdown-item" href="../articles/nssp_nowcast.html">A case study nowcasting applied to the U.S. National Syndromic Surveillance Program (NSSP) data</a></li>
     <li><a class="dropdown-item" href="../articles/evaluation_example.html">An example of how to evaluate nowcast performance under different model specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/nhsn_downward_revisions.html">Nowcasting with downward revisions: counts and percentages</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -119,9 +120,11 @@ in the input <code>reporting_triangle</code> (or fewer if using
     <div class="dont-index"><p>Probabilistic nowcast generation functions
 <code><a href="combine_obs_with_pred.html">combine_obs_with_pred()</a></code>,
 <code><a href="sample_nb.html">sample_nb()</a></code>,
+<code><a href="sample_normal.html">sample_normal()</a></code>,
 <code><a href="sample_nowcast.html">sample_nowcast()</a></code>,
 <code><a href="sample_nowcasts.html">sample_nowcasts()</a></code>,
-<code><a href="sample_prediction.html">sample_prediction()</a></code></p></div>
+<code><a href="sample_prediction.html">sample_prediction()</a></code>,
+<code><a href="sample_skellam.html">sample_skellam()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -153,51 +156,51 @@ in the input <code>reporting_triangle</code> (or fewer if using
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3           0     2026-03-25    1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4           0     2026-03-26    1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5           0     2026-03-27    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6          10     2026-03-28    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7          81     2026-03-29    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6          19     2026-03-28    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7         105     2026-03-29    1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8          49     2026-03-30    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9         101     2026-03-31    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10        144     2026-04-01    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9          49     2026-03-31    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10        239     2026-04-01    1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11          0     2026-03-23    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12          0     2026-03-24    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13          0     2026-03-25    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14          0     2026-03-26    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15          0     2026-03-27    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16          9     2026-03-28    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17         66     2026-03-29    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18         47     2026-03-30    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19        102     2026-03-31    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20        197     2026-04-01    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16          8     2026-03-28    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17         31     2026-03-29    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18        132     2026-03-30    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19        162     2026-03-31    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20        183     2026-04-01    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 21          0     2026-03-23    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 22          0     2026-03-24    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 23          0     2026-03-25    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 24          0     2026-03-26    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 25          0     2026-03-27    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26          9     2026-03-28    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27         70     2026-03-29    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28         71     2026-03-30    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29         91     2026-03-31    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30        151     2026-04-01    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26         24     2026-03-28    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27         68     2026-03-29    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28        116     2026-03-30    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29         39     2026-03-31    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30        296     2026-04-01    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 31          0     2026-03-23    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 32          0     2026-03-24    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 33          0     2026-03-25    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 34          0     2026-03-26    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 35          0     2026-03-27    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36         14     2026-03-28    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37         53     2026-03-29    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38         68     2026-03-30    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39         87     2026-03-31    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40        279     2026-04-01    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36         11     2026-03-28    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37         63     2026-03-29    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38         85     2026-03-30    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39        168     2026-03-31    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40        122     2026-04-01    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 41          0     2026-03-23    5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 42          0     2026-03-24    5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 43          0     2026-03-25    5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 44          0     2026-03-26    5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 45          0     2026-03-27    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46          7     2026-03-28    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47         44     2026-03-29    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48         57     2026-03-30    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49         29     2026-03-31    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50        265     2026-04-01    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46         11     2026-03-28    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47         65     2026-03-29    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48         64     2026-03-30    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49         70     2026-03-31    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50        379     2026-04-01    5</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Get nowcast pred draws over rolling sum</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"zoo"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
@@ -216,51 +219,51 @@ in the input <code>reporting_triangle</code> (or fewer if using
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3           0     2026-03-25    1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4           0     2026-03-26    1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5           0     2026-03-27    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6           7     2026-03-28    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7          86     2026-03-29    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8         255     2026-03-30    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9         102     2026-03-31    1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10        440     2026-04-01    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6          27     2026-03-28    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7         103     2026-03-29    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8          41     2026-03-30    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9         365     2026-03-31    1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10        317     2026-04-01    1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 11         NA     2026-03-23    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12          0     2026-03-24    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13          0     2026-03-25    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14          0     2026-03-26    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15          0     2026-03-27    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 16         29     2026-03-28    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17        111     2026-03-29    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18         63     2026-03-30    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19        274     2026-03-31    2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 20        180     2026-04-01    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16         34     2026-03-28    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17        146     2026-03-29    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18         17     2026-03-30    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19        276     2026-03-31    2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20        185     2026-04-01    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 21         NA     2026-03-23    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 22          0     2026-03-24    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 23          0     2026-03-25    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 24          0     2026-03-26    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 25          0     2026-03-27    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 26         28     2026-03-28    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27        114     2026-03-29    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 28         45     2026-03-30    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29        107     2026-03-31    3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 30        327     2026-04-01    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26         32     2026-03-28    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27         97     2026-03-29    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28        192     2026-03-30    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29        365     2026-03-31    3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30        378     2026-04-01    3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 31         NA     2026-03-23    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 32          0     2026-03-24    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 33          0     2026-03-25    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 34          0     2026-03-26    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 35          0     2026-03-27    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36         32     2026-03-28    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37        165     2026-03-29    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 38        337     2026-03-30    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39        185     2026-03-31    4</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 40        668     2026-04-01    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36         30     2026-03-28    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37        109     2026-03-29    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 38        153     2026-03-30    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39        285     2026-03-31    4</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40        306     2026-04-01    4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 41         NA     2026-03-23    5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 42          0     2026-03-24    5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 43          0     2026-03-25    5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 44          0     2026-03-26    5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 45          0     2026-03-27    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 46         28     2026-03-28    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47        184     2026-03-29    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 48         43     2026-03-30    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49        328     2026-03-31    5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 50        593     2026-04-01    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 46         40     2026-03-28    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47         82     2026-03-29    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48         78     2026-03-30    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49        255     2026-03-31    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 50        446     2026-04-01    5</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

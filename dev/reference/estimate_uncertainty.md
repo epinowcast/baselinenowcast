@@ -52,7 +52,19 @@ estimate_uncertainty(
   of `obs` matrix of observations and `pred` the matrix of predictions
   that fits each column (horizon) to a negative binomial observation
   model by default. The user can specify a different fitting model by
-  replacing the `fit_model` argument in `fit_by_horizon`.
+  replacing the `fit_model` argument in `fit_by_horizon`, e.g.
+  `function(obs, pred) fit_by_horizon(obs, pred, fit_model = fit_skellam)`.
+  See
+  [`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md),
+  [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  and
+  [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
+  for the available fitting models. Only
+  [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  and
+  [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
+  support negative values, e.g. from downward corrections retained with
+  `preprocess = NULL`.
 
 - ref_time_aggregator:
 
@@ -83,7 +95,9 @@ model.
 
 Observation error estimation functions
 [`fit_by_horizon()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_by_horizon.md),
-[`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md)
+[`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md),
+[`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md),
+[`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
 
 ## Examples
 

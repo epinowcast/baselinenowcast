@@ -223,6 +223,12 @@ nowcast performance to quantify uncertainty.
   an observation model.
 - [`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md)
   : Fit a negative binomial to a vector of observations and expectations
+- [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  : Fit a normal observation model to a vector of observations and
+  expectations
+- [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
+  : Fit a Skellam observation model to a vector of observations and
+  expectations
 
 ### Generate probabilistic nowcasts
 
@@ -233,6 +239,8 @@ estimates with uncertainty quantification from observation error models.
   : Combine observed data with a single prediction draw
 - [`sample_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nb.md)
   : Sample from negative binomial model given a set of predictions
+- [`sample_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_normal.md)
+  : Sample from a normal model given a set of predictions
 - [`sample_nowcast()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nowcast.md)
   : Generate a single draw of a nowcast combining observed and predicted
   values
@@ -244,6 +252,8 @@ estimates with uncertainty quantification from observation error models.
 - [`sample_predictions()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_predictions.md)
   : Get a dataframe of multiple draws of only the predicted elements of
   the nowcast vector
+- [`sample_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_skellam.md)
+  : Sample from a Skellam model given a set of predictions
 
 ## Data
 
@@ -257,6 +267,11 @@ Example datasets included with the package.
   **\[deprecated\]** : Incident COVID-19 hospitalisations indexed by the
   date of positive test (reference date) and report date from Germany in
   2021 and 2022.
+- [`nhsn_mt_flu_df`](https://baselinenowcast.epinowcast.org/dev/reference/nhsn_mt_flu_df.md)
+  : Weekly influenza hospital admissions in Montana with downward
+  revisions
+- [`nssp_mt_flu_pct_df`](https://baselinenowcast.epinowcast.org/dev/reference/nssp_mt_flu_pct_df.md)
+  : Weekly revisions to influenza ED-visit percentages in Montana
 - [`syn_nssp_df`](https://baselinenowcast.epinowcast.org/dev/reference/syn_nssp_df.md)
   : Synthetic data containing daily case counts by reference and report
   date

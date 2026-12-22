@@ -31,7 +31,9 @@ the maximum likelihood estimate of the dispersion
 
 Observation error estimation functions
 [`estimate_uncertainty()`](https://baselinenowcast.epinowcast.org/dev/reference/estimate_uncertainty.md),
-[`fit_by_horizon()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_by_horizon.md)
+[`fit_by_horizon()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_by_horizon.md),
+[`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md),
+[`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
 
 ## Examples
 

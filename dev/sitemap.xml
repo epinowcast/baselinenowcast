@@ -6,6 +6,7 @@
 <url><loc>https://baselinenowcast.epinowcast.org/dev/articles/index.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/articles/model_definition.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/articles/modular_workflow.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/articles/nhsn_downward_revisions.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/articles/nomenclature.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/articles/nssp_nowcast.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/authors.html</loc></url>
@@ -48,6 +49,8 @@
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-check_lhs_not_only_zeros.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-check_na_bottom_right.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-check_obs_and_pred.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-check_sampler_inputs.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-check_sampler_variances.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-combine_triangle_dfs.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-compute_complete_row_stats.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-compute_nowcast_stats.html</loc></url>
@@ -59,6 +62,7 @@
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-diff_weeks.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-diff_years.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-display_triangle_basics.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-dskellam_log.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-extract_predictions.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-filter_to_recent_horizons.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-format_reference_date_range.html</loc></url>
@@ -66,6 +70,8 @@
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-handle_target_exceeds_avail.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-handle_target_insufficient.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-infer_delays_unit.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-log_bessel_i.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-match_pred_dims.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-perform_allocation_process.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-prepare_forecast_merge.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/dot-rename_cols.html</loc></url>
@@ -90,6 +96,8 @@
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/example_reporting_triangle.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/fit_by_horizon.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/germany_covid19_hosp.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/get_delays_from_dates.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/get_delays_unit.html</loc></url>
@@ -104,14 +112,18 @@
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/is_reporting_triangle.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/new_baselinenowcast_df.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/new_reporting_triangle.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/nhsn_mt_flu_df.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/nssp_mt_flu_pct_df.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/preprocess_negative_values.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/print.reporting_triangle.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/reporting_triangle-class.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/sample_nb.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/sample_normal.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/sample_nowcast.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/sample_nowcasts.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/sample_prediction.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/sample_predictions.html</loc></url>
+<url><loc>https://baselinenowcast.epinowcast.org/dev/reference/sample_skellam.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/sub-.reporting_triangle.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/subset-.reporting_triangle.html</loc></url>
 <url><loc>https://baselinenowcast.epinowcast.org/dev/reference/summary.reporting_triangle.html</loc></url>

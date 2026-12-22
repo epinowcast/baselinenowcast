@@ -60,9 +60,11 @@ dates in the input `reporting_triangle` (or fewer if using
 Probabilistic nowcast generation functions
 [`combine_obs_with_pred()`](https://baselinenowcast.epinowcast.org/dev/reference/combine_obs_with_pred.md),
 [`sample_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nb.md),
+[`sample_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_normal.md),
 [`sample_nowcast()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_nowcast.md),
 [`sample_prediction()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_prediction.md),
-[`sample_predictions()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_predictions.md)
+[`sample_predictions()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_predictions.md),
+[`sample_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_skellam.md)
 
 ## Examples
 
@@ -94,49 +96,49 @@ nowcast_draws
 #> 3         534     2026-03-25    1
 #> 4         364     2026-03-26    1
 #> 5         459     2026-03-27    1
-#> 6         400     2026-03-28    1
-#> 7         614     2026-03-29    1
-#> 8         443     2026-03-30    1
-#> 9         509     2026-03-31    1
-#> 10        459     2026-04-01    1
+#> 6         409     2026-03-28    1
+#> 7         608     2026-03-29    1
+#> 8         808     2026-03-30    1
+#> 9         420     2026-03-31    1
+#> 10        433     2026-04-01    1
 #> 11        472     2026-03-23    2
 #> 12        368     2026-03-24    2
 #> 13        534     2026-03-25    2
 #> 14        364     2026-03-26    2
 #> 15        459     2026-03-27    2
-#> 16        405     2026-03-28    2
-#> 17        638     2026-03-29    2
-#> 18        672     2026-03-30    2
-#> 19        400     2026-03-31    2
-#> 20        409     2026-04-01    2
+#> 16        408     2026-03-28    2
+#> 17        639     2026-03-29    2
+#> 18        436     2026-03-30    2
+#> 19        465     2026-03-31    2
+#> 20        455     2026-04-01    2
 #> 21        472     2026-03-23    3
 #> 22        368     2026-03-24    3
 #> 23        534     2026-03-25    3
 #> 24        364     2026-03-26    3
 #> 25        459     2026-03-27    3
-#> 26        404     2026-03-28    3
-#> 27        636     2026-03-29    3
-#> 28        516     2026-03-30    3
-#> 29        394     2026-03-31    3
-#> 30        483     2026-04-01    3
+#> 26        408     2026-03-28    3
+#> 27        618     2026-03-29    3
+#> 28        437     2026-03-30    3
+#> 29        434     2026-03-31    3
+#> 30        530     2026-04-01    3
 #> 31        472     2026-03-23    4
 #> 32        368     2026-03-24    4
 #> 33        534     2026-03-25    4
 #> 34        364     2026-03-26    4
 #> 35        459     2026-03-27    4
-#> 36        403     2026-03-28    4
-#> 37        642     2026-03-29    4
-#> 38        486     2026-03-30    4
-#> 39        454     2026-03-31    4
-#> 40        351     2026-04-01    4
+#> 36        404     2026-03-28    4
+#> 37        622     2026-03-29    4
+#> 38        436     2026-03-30    4
+#> 39        445     2026-03-31    4
+#> 40        478     2026-04-01    4
 #> 41        472     2026-03-23    5
 #> 42        368     2026-03-24    5
 #> 43        534     2026-03-25    5
 #> 44        364     2026-03-26    5
 #> 45        459     2026-03-27    5
-#> 46        403     2026-03-28    5
-#> 47        630     2026-03-29    5
-#> 48        452     2026-03-30    5
-#> 49        381     2026-03-31    5
-#> 50        351     2026-04-01    5
+#> 46        415     2026-03-28    5
+#> 47        611     2026-03-29    5
+#> 48        437     2026-03-30    5
+#> 49        402     2026-03-31    5
+#> 50        359     2026-04-01    5
 ```

@@ -113,7 +113,19 @@ baselinenowcast(
   of `obs` matrix of observations and `pred` the matrix of predictions
   that fits each column (horizon) to a negative binomial observation
   model by default. The user can specify a different fitting model by
-  replacing the `fit_model` argument in `fit_by_horizon`.
+  replacing the `fit_model` argument in `fit_by_horizon`, e.g.
+  `function(obs, pred) fit_by_horizon(obs, pred, fit_model = fit_skellam)`.
+  See
+  [`fit_nb()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_nb.md),
+  [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  and
+  [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
+  for the available fitting models. Only
+  [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  and
+  [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
+  support negative values, e.g. from downward corrections retained with
+  `preprocess = NULL`.
 
 - uncertainty_sampler:
 
@@ -122,7 +134,16 @@ baselinenowcast(
   model. Default is `sample_nb` which expects arguments `pred` for the
   vector of predictions and uncertainty parameters for the corresponding
   vector of uncertainty parameters, and draws from a negative binomial
-  for each element of the vector.
+  for each element of the vector. Alternatives are
+  [`sample_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_normal.md)
+  and
+  [`sample_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_skellam.md),
+  which can generate negative values (e.g. downward corrections) and
+  should be paired with uncertainty parameters estimated with
+  [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  and
+  [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md),
+  respectively.
 
 - max_delay:
 
@@ -164,6 +185,16 @@ baselinenowcast(
   delays. Set to NULL if you want to preserve negative values. Custom
   preprocess functions must accept a `validate` parameter (defaults to
   TRUE) to enable validation optimisation in internal function chains.
+  If negative values are preserved and `output_type = "samples"`, an
+  `uncertainty_model` and `uncertainty_sampler` that support negative
+  values are required, e.g.
+  [`fit_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_skellam.md)
+  with
+  [`sample_skellam()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_skellam.md)
+  or
+  [`fit_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/fit_normal.md)
+  with
+  [`sample_normal()`](https://baselinenowcast.epinowcast.org/dev/reference/sample_normal.md).
 
 - ...:
 

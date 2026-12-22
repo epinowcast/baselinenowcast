@@ -31,6 +31,7 @@
     <li><a class="dropdown-item" href="../articles/nomenclature.html">Nomenclature</a></li>
     <li><a class="dropdown-item" href="../articles/nssp_nowcast.html">A case study nowcasting applied to the U.S. National Syndromic Surveillance Program (NSSP) data</a></li>
     <li><a class="dropdown-item" href="../articles/evaluation_example.html">An example of how to evaluate nowcast performance under different model specifications</a></li>
+    <li><a class="dropdown-item" href="../articles/nhsn_downward_revisions.html">Nowcasting with downward revisions: counts and percentages</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -101,7 +102,11 @@ predictions and a vector of uncertainty parameters and generates draws
 from the observation model. Default is <code>sample_nb</code> which expects
 arguments <code>pred</code> for the vector of predictions and uncertainty parameters
 for the corresponding vector of uncertainty parameters, and draws from a
-negative binomial for each element of the vector.</p></dd>
+negative binomial for each element of the vector. Alternatives are
+<code><a href="sample_normal.html">sample_normal()</a></code> and <code><a href="sample_skellam.html">sample_skellam()</a></code>, which can generate negative
+values (e.g. downward corrections) and should be paired with
+uncertainty parameters estimated with <code><a href="fit_normal.html">fit_normal()</a></code> and
+<code><a href="fit_skellam.html">fit_skellam()</a></code>, respectively.</p></dd>
 
 
 <dt id="arg-ref-time-aggregator">ref_time_aggregator<a class="anchor" aria-label="anchor" href="#arg-ref-time-aggregator"></a></dt>
@@ -128,9 +133,11 @@ dates in the input <code>point_nowcast_matrix</code> (or fewer if using
     <div class="dont-index"><p>Probabilistic nowcast generation functions
 <code><a href="combine_obs_with_pred.html">combine_obs_with_pred()</a></code>,
 <code><a href="sample_nb.html">sample_nb()</a></code>,
+<code><a href="sample_normal.html">sample_normal()</a></code>,
 <code><a href="sample_nowcast.html">sample_nowcast()</a></code>,
 <code><a href="sample_nowcasts.html">sample_nowcasts()</a></code>,
-<code><a href="sample_predictions.html">sample_predictions()</a></code></p></div>
+<code><a href="sample_predictions.html">sample_predictions()</a></code>,
+<code><a href="sample_skellam.html">sample_skellam()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -161,11 +168,11 @@ dates in the input <code>point_nowcast_matrix</code> (or fewer if using
 <span class="r-out co"><span class="r-pr">#&gt;</span>               0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-28    5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-28   11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-29   38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-30   48</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-31  131</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-04-01  236</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-30  145</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-03-31   76</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2026-04-01  211</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Get draws on the rolling sum</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"zoo"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
@@ -182,11 +189,11 @@ dates in the input <code>point_nowcast_matrix</code> (or fewer if using
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [2,]    0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [3,]    0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [4,]    0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [5,]   24</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [6,]  183</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7,]   19</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [8,]  327</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [9,]  828</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [5,]   28</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6,]   68</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [7,]  142</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [8,]  260</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [9,]  511</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

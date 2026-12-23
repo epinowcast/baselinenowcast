@@ -434,3 +434,51 @@ test_that("baselinenowcast works with custom ref_time_aggregator", {
   # 2-day sum draws should be larger in expectation than 1-day
   expect_gt(mean_2d, mean_default)
 })
+
+test_that(
+  "baselinenowcast errors when fewer than n_min_retro_nowcasts succeed",
+  {
+    make_partial_tri <- function(row5_col1) {
+      return(make_test_triangle(data = matrix(
+        c(
+          0, 10, 5, 2,
+          0, 12, 6, 3,
+          0, 14, 7, 4,
+          0, 16, 8, 5,
+          row5_col1, 18, 9, NA,
+          12, 20, NA, NA,
+          15, NA, NA, NA
+        ),
+        nrow = 7,
+        byrow = TRUE
+      )))
+    }
+
+    # Only 1 of 3 retrospective nowcasts succeeds -> errors
+    expect_error(
+      suppressMessages(
+        baselinenowcast(
+          make_partial_tri(0),
+          scale_factor = 7 / 3,
+          prop_delay = 4 / 7,
+          draws = 10
+        )
+      ),
+      regexp = "Insufficient successful retrospective nowcasts"
+    )
+
+    # 2 of 3 retrospective nowcasts succeed -> succeeds with warning
+    result <- expect_warning(
+      suppressMessages(
+        baselinenowcast(
+          make_partial_tri(10),
+          scale_factor = 7 / 3,
+          prop_delay = 4 / 7,
+          draws = 10
+        )
+      ),
+      regexp = "Only the first 2 retrospective nowcast times were used"
+    )
+    expect_blnc_structure(result, expected_cols, output_type = "samples")
+  }
+)

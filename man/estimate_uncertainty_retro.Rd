@@ -11,6 +11,7 @@ estimate_uncertainty_retro(
   structure = get_reporting_structure(reporting_triangle),
   delay_pmf = NULL,
   validate = TRUE,
+  n_min_retro_nowcasts = 2,
   ...
 )
 }
@@ -40,6 +41,9 @@ starting at the first delay column in each of the matrices in
 
 \item{validate}{Logical. If TRUE (default), validates the object. Set to
 FALSE only when called from functions that already validated.}
+
+\item{n_min_retro_nowcasts}{Integer indicating the minimum number of
+reference times needed for uncertainty estimation. Default is \code{2}.}
 
 \item{...}{Additional arguments passed to \code{\link[=estimate_uncertainty]{estimate_uncertainty()}}.}
 }

@@ -25,6 +25,7 @@
 #' @inheritParams apply_reporting_structures
 #' @inheritParams estimate_and_apply_uncertainty
 #' @inheritParams estimate_and_apply_delays
+#' @inheritParams allocate_reference_times
 #' @param ... Additional arguments passed to [estimate_uncertainty()].
 #'
 #' @returns A numeric vector of uncertainty parameters with length equal to
@@ -34,7 +35,7 @@
 #'
 #' @family workflow_wrappers
 #' @export
-#' @importFrom cli cli_warn
+#' @importFrom cli cli_abort cli_warn
 #'
 #' @examples
 #' # Create a reporting triangle from syn_nssp_df
@@ -55,6 +56,7 @@ estimate_uncertainty_retro <- function(
   structure = get_reporting_structure(reporting_triangle),
   delay_pmf = NULL,
   validate = TRUE,
+  n_min_retro_nowcasts = 2,
   ...
 ) {
   assert_reporting_triangle(reporting_triangle, validate)
@@ -65,7 +67,8 @@ estimate_uncertainty_retro <- function(
     n_min_delay = min_ref_times_delay,
     n_ref_times = n_ref_times,
     n_history_delay = n_history_delay,
-    n_retrospective_nowcasts = n_retrospective_nowcasts
+    n_retrospective_nowcasts = n_retrospective_nowcasts,
+    n_min_retro_nowcasts = n_min_retro_nowcasts
   )
 
   trunc_rep_tri_list <- truncate_to_rows(
@@ -86,6 +89,17 @@ estimate_uncertainty_retro <- function(
     delay_pmf = delay_pmf,
     validate = FALSE
   )
+
+  n_valid_nowcasts <- sum(!vapply(pt_nowcast_mat_list, is.null, logical(1)))
+  if (n_valid_nowcasts < n_min_retro_nowcasts) {
+    cli_abort(
+      message = c(
+        "Insufficient successful retrospective nowcasts for uncertainty estimation.", # nolint
+        "i" = "At least {n_min_retro_nowcasts} successful retrospective nowcasts are needed to reliably estimate uncertainty.", # nolint
+        "x" = "Only {n_valid_nowcasts} out of {n_retrospective_nowcasts} retrospective nowcasts succeeded." # nolint
+      )
+    )
+  }
 
   if (is.null(pt_nowcast_mat_list) ||
     all(vapply(pt_nowcast_mat_list, is.null, logical(1)))) {

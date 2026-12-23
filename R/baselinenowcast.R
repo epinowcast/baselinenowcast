@@ -209,6 +209,7 @@ baselinenowcast.reporting_triangle <- function(
       n_history_delay = tv$n_history_delay,
       n_retrospective_nowcasts = tv$n_retrospective_nowcasts,
       uncertainty_model = uncertainty_model,
+      n_min_retro_nowcasts = n_req_uq_ref_times,
       ...
     )
   }

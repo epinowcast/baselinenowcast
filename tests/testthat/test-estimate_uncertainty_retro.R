@@ -321,3 +321,106 @@ test_that(
     }
   }
 )
+
+test_that(
+  "estimate_uncertainty_retro enforces n_min_retro_nowcasts on successful runs", # nolint
+  {
+    make_partial_tri <- function(row5_col1) {
+      return(make_test_triangle(data = matrix(
+        c(
+          0, 10, 5, 2,
+          0, 12, 6, 3,
+          0, 14, 7, 4,
+          0, 16, 8, 5,
+          row5_col1, 18, 9, NA,
+          12, 20, NA, NA,
+          15, NA, NA, NA
+        ),
+        nrow = 7,
+        byrow = TRUE
+      )))
+    }
+
+    # 1 of 3 succeeds -> below default n_min_retro_nowcasts = 2
+    tri_one_ok <- make_partial_tri(0)
+    expect_error(
+      suppressMessages(
+        estimate_uncertainty_retro(
+          tri_one_ok,
+          n_history_delay = 4,
+          n_retrospective_nowcasts = 3
+        )
+      ),
+      regexp = "Insufficient successful retrospective nowcasts"
+    )
+
+    # Lowering n_min_retro_nowcasts = 1 allows 1 of 3 to succeed
+    result_one_ok <- expect_warning(
+      suppressMessages(
+        estimate_uncertainty_retro(
+          tri_one_ok,
+          n_history_delay = 4,
+          n_retrospective_nowcasts = 3,
+          n_min_retro_nowcasts = 1
+        )
+      ),
+      regexp = "Only the first 1 retrospective nowcast times were used"
+    )
+    expect_valid_retro_uncertainty(
+      result_one_ok,
+      expected_length = n_incomplete_rows(tri_one_ok)
+    )
+
+    # 2 of 3 succeed -> meets default n_min_retro_nowcasts = 2
+    tri_two_ok <- make_partial_tri(10)
+    result_two_ok <- expect_warning(
+      suppressMessages(
+        estimate_uncertainty_retro(
+          tri_two_ok,
+          n_history_delay = 4,
+          n_retrospective_nowcasts = 3
+        )
+      ),
+      regexp = "Only the first 2 retrospective nowcast times were used"
+    )
+    expect_valid_retro_uncertainty(
+      result_two_ok,
+      expected_length = n_incomplete_rows(tri_two_ok)
+    )
+
+    # Raising n_min_retro_nowcasts = 3 rejects 2 of 3 succeeding
+    expect_error(
+      suppressMessages(
+        estimate_uncertainty_retro(
+          tri_two_ok,
+          n_history_delay = 4,
+          n_retrospective_nowcasts = 3,
+          n_min_retro_nowcasts = 3
+        )
+      ),
+      regexp = "Insufficient successful retrospective nowcasts"
+    )
+  }
+)
+
+test_that("a positional argument after validate reaches ...", {
+  tri <- make_test_triangle(data = matrix(
+    c(
+      1, 10, 5, 2,
+      2, 12, 6, 3,
+      3, 14, 7, 4,
+      4, 16, 8, 5,
+      5, 18, 9, NA,
+      6, 20, NA, NA,
+      7, NA, NA, NA
+    ),
+    nrow = 7,
+    byrow = TRUE
+  ))
+  expect_identical(
+    estimate_uncertainty_retro(
+      tri, 4, 3, get_reporting_structure(tri), NULL, TRUE, fit_by_horizon
+    ),
+    estimate_uncertainty_retro(tri, 4, 3, uncertainty_model = fit_by_horizon)
+  )
+})

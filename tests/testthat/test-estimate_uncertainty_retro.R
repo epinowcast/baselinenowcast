@@ -402,3 +402,25 @@ test_that(
     )
   }
 )
+
+test_that("a positional argument after validate reaches ...", {
+  tri <- make_test_triangle(data = matrix(
+    c(
+      1, 10, 5, 2,
+      2, 12, 6, 3,
+      3, 14, 7, 4,
+      4, 16, 8, 5,
+      5, 18, 9, NA,
+      6, 20, NA, NA,
+      7, NA, NA, NA
+    ),
+    nrow = 7,
+    byrow = TRUE
+  ))
+  expect_identical(
+    estimate_uncertainty_retro(
+      tri, 4, 3, get_reporting_structure(tri), NULL, TRUE, fit_by_horizon
+    ),
+    estimate_uncertainty_retro(tri, 4, 3, uncertainty_model = fit_by_horizon)
+  )
+})

@@ -56,8 +56,8 @@ estimate_uncertainty_retro <- function(
   structure = get_reporting_structure(reporting_triangle),
   delay_pmf = NULL,
   validate = TRUE,
-  n_min_retro_nowcasts = 2,
-  ...
+  ...,
+  n_min_retro_nowcasts = 2
 ) {
   assert_reporting_triangle(reporting_triangle, validate)
 

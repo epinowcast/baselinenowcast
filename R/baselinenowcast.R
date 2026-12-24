@@ -425,7 +425,7 @@ baselinenowcast.data.frame <- function(
         validate = FALSE
       )
     }
-    if ("uncertainty" %in% strata_sharing) {
+    if ("uncertainty" %in% strata_sharing && output_type == "samples") {
       # Estimate uncertainty once on pooled data
       shared_uncertainty_params <- estimate_uncertainty_retro(
         reporting_triangle = processed_pooled_triangle,

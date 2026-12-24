@@ -482,3 +482,39 @@ test_that(
     expect_blnc_structure(result, expected_cols, output_type = "samples")
   }
 )
+
+test_that("point output with shared uncertainty needs no retrospective runs", {
+  # Only 1 of 3 retrospective nowcasts succeeds on this triangle
+  counts <- matrix(
+    c(
+      0, 10, 5, 2,
+      0, 12, 6, 3,
+      0, 14, 7, 4,
+      0, 16, 8, 5,
+      0, 18, 9, NA,
+      12, 20, NA, NA,
+      15, NA, NA, NA
+    ),
+    nrow = 7,
+    byrow = TRUE
+  )
+  cases <- expand.grid(row = seq_len(7), delay = 0:3)
+  cases$count <- counts[cbind(cases$row, cases$delay + 1)]
+  cases$reference_date <- as.Date("2024-01-01") + cases$row - 1
+  cases$report_date <- cases$reference_date + cases$delay
+  cases$group <- "a"
+  cases <- cases[
+    !is.na(cases$count),
+    c("reference_date", "report_date", "count", "group")
+  ]
+
+  result <- suppressMessages(baselinenowcast(
+    cases,
+    scale_factor = 7 / 3,
+    prop_delay = 4 / 7,
+    output_type = "point",
+    strata_cols = "group",
+    strata_sharing = "uncertainty"
+  ))
+  expect_identical(nrow(result), 7L)
+})
